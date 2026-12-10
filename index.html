@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>السجل المدني الذكي — منظومة الأحوال المدنية والبيانات الرقمية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-canvas: #090e1a;
+    --bg-surface: #0f172a;
+    --bg-elevated: #162035;
+    --bg-glass: rgba(15, 23, 42, 0.84);
+    --border-subtle: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(56, 189, 248, 0.36);
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-cyan: #0ea5e9;
+    --accent-teal: #14b8a6;
+    --accent-indigo: #6366f1;
+    --accent-amber: #f59e0b;
+    --accent-rose: #f43f5e;
+    --accent-emerald: #10b981;
+    --shadow-card: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.13), transparent 36%),
+      radial-gradient(circle at 88% 15%, rgba(20, 184, 166, 0.11), transparent 38%),
+      radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.08), transparent 45%),
+      var(--bg-canvas);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: 272px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(18px);
+    border-left: 1px solid var(--border-subtle);
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 40;
+    transition: transform 0.28s ease;
+  }
+
+  .brand-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-teal));
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 20px rgba(14, 165, 233, 0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-logo svg {
+    width: 24px;
+    height: 24px;
+    color: #fff;
+  }
+
+  .brand-title {
+    font-size: 1.02rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .brand-sub {
+    font-size: 0.75rem;
+    color: var(--accent-teal);
+    font-weight: 600;
+  }
+
+  .nav-group-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin: 20px 10px 8px;
+  }
+
+  .nav-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .nav-btn {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: right;
+  }
+
+  .nav-btn-inner {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .nav-btn svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+  }
+
+  .nav-btn:hover {
+    background: rgba(148, 163, 184, 0.08);
+    color: var(--text-primary);
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(90deg, rgba(14, 165, 233, 0.18), rgba(20, 184, 166, 0.08));
+    border-color: var(--border-strong);
+    color: #fff;
+  }
+
+  .nav-badge {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(14, 165, 233, 0.16);
+    color: #7dd3fc;
+    font-weight: 700;
+  }
+
+  .nav-badge.warn {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+  }
+
+  .sidebar-footer {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ai-status-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-emerald);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(9, 14, 26, 0.8);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .menu-toggle {
+    display: none;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .page-heading {
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+
+  .page-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 9px 15px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.18s ease;
+    text-decoration: none;
+  }
+
+  .btn:hover {
+    border-color: rgba(148, 163, 184, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(14, 165, 233, 0.3);
+  }
+
+  .btn-teal {
+    background: linear-gradient(135deg, var(--accent-teal), #0d9488);
+    border-color: transparent;
+    color: #fff;
+  }
+
+  .btn-danger {
+    background: rgba(244, 63, 94, 0.14);
+    border-color: rgba(244, 63, 94, 0.35);
+    color: #fda4af;
+  }
+
+  .btn-sm {
+    padding: 6px 11px;
+    font-size: 0.78rem;
+  }
+
+  .container {
+    padding: 24px 28px 48px;
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .section-view {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .section-view.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .kpi-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-card);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--kpi-color, var(--accent-cyan));
+  }
+
+  .kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .kpi-label {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .kpi-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: rgba(14, 165, 233, 0.12);
+    color: var(--kpi-color, var(--accent-cyan));
+  }
+
+  .kpi-value {
+    font-size: 1.85rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .kpi-meta {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tag-pos {
+    color: #34d399;
+    font-weight: 700;
+  }
+
+  .tag-warn {
+    color: #fbbf24;
+    font-weight: 700;
+  }
+
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 20px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    font-size: 1.04rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .grid-ai-split {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+  }
+
+  .bar-row {
+    margin-bottom: 14px;
+  }
+
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+  }
+
+  .bar-track {
+    height: 10px;
+    background: rgba(148, 163, 184, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-teal));
+    transition: width 0.45s ease;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 10px 38px 10px 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.88rem;
+  }
+
+  .search-box input:focus,
+  select:focus,
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+  }
+
+  .search-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .filter-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  select, input[type="text"], input[type="date"], input[type="number"], textarea {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.88rem;
+    padding: 9px 12px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    text-align: right;
+  }
+
+  thead {
+    background: rgba(30, 41, 59, 0.85);
+    color: var(--text-secondary);
+    font-weight: 700;
+  }
+
+  th, td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    white-space: nowrap;
+  }
+
+  tbody tr:hover {
+    background: rgba(14, 165, 233, 0.05);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .status-active {
+    background: rgba(16, 185, 129, 0.14);
+    color: #34d399;
+  }
+
+  .status-review {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+  }
+
+  .status-anomaly {
+    background: rgba(244, 63, 94, 0.16);
+    color: #fb7185;
+  }
+
+  .actions-cell {
+    display: flex;
+    gap: 6px;
+  }
+
+  .anomaly-item {
+    background: var(--bg-elevated);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .anomaly-item.high {
+    border-color: rgba(244, 63, 94, 0.35);
+  }
+
+  .anomaly-title {
+    font-weight: 800;
+    font-size: 0.92rem;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .anomaly-desc {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .anomaly-fix {
+    font-size: 0.8rem;
+    color: #7dd3fc;
+  }
+
+  .chat-box {
+    display: flex;
+    flex-direction: column;
+    height: 460px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .msg {
+    max-width: 85%;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 0.87rem;
+    white-space: pre-line;
+  }
+
+  .msg.bot {
+    align-self: flex-start;
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(14, 165, 233, 0.25);
+    color: var(--text-primary);
+  }
+
+  .msg.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--accent-teal), #0f766e);
+    color: #fff;
+  }
+
+  .quick-prompts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border-subtle);
+    background: rgba(15, 23, 42, 0.55);
+  }
+
+  .chip-btn {
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .chip-btn:hover {
+    color: #fff;
+    border-color: var(--accent-cyan);
+  }
+
+  .chat-input-row {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+  }
+
+  .chat-input-row input {
+    flex: 1;
+  }
+
+  .cert-preview {
+    background: #f8fafc;
+    color: #0f172a;
+    border-radius: 14px;
+    padding: 32px;
+    border: 3px double #0284c7;
+    position: relative;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  }
+
+  .cert-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #cbd5e1;
+    padding-bottom: 16px;
+    margin-bottom: 22px;
+  }
+
+  .cert-badge {
+    background: #e0f2fe;
+    color: #0369a1;
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid #7dd3fc;
+  }
+
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 24px;
+    margin: 20px 0;
+    font-size: 0.94rem;
+  }
+
+  .cert-field-label {
+    color: #64748b;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .cert-field-val {
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .cert-footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px dashed #94a3b8;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 0.82rem;
+    color: #475569;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 18px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 640px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group.full {
+    grid-column: 1 / -1;
+  }
+
+  .form-group label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 22px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--accent-teal);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: var(--radius-md);
+    font-size: 0.86rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-card);
+    z-index: 200;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.25s ease;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  @media (max-width: 980px) {
+    .grid-2, .grid-ai-split {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .sidebar {
+      position: fixed;
+      right: 0;
+      transform: translateX(100%);
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .menu-toggle {
+      display: inline-flex;
+    }
+    .container {
+      padding: 18px 16px 40px;
+    }
+    .form-grid, .cert-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      color: #000;
+    }
+    .sidebar, .topbar, .no-print, .toast, .modal-backdrop {
+      display: none !important;
+    }
+    .main-content, .container, .card {
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      background: #fff !important;
+    }
+    .cert-preview {
+      box-shadow: none !important;
+      border: 2px solid #0f172a !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="brand-box">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M12 2L4 6v6c0 5.25 3.4 10.15 8 11.5 4.6-1.35 8-6.25 8-11.5V6l-8-4z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">السجل المدني الذكي</div>
+          <div class="brand-sub">منظومة الهوية والبيانات AI</div>
+        </div>
+      </div>
+
+      <div class="nav-group-label">القائمة الرئيسية</div>
+      <ul class="nav-list">
+        <li>
+          <button class="nav-btn active" data-tab="dashboard">
+            <span class="nav-btn-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+                <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+                <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+              </svg>
+              لوحة التحكم والتحليلات
+            </span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-btn" data-tab="citizens">
+            <span class="nav-btn-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              قاعدة المواطنين والأسر
+            </span>
+            <span class="nav-badge" id="badge-citizens">0</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-btn" data-tab="ai-engine">
+            <span class="nav-btn-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3v3m6.36 1.64l-2.12 2.12M21 12h-3M4 12H1m4.64-6.36L7.76 7.76"/>
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 16v5"/>
+              </svg>
+              الذكاء الاصطناعي والتدقيق
+            </span>
+            <span class="nav-badge warn" id="badge-anomalies">0</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-btn" data-tab="certificates">
+            <span class="nav-btn-inner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+              إصدار الوثائق الرسمية
+            </span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="ai-status-pill">
+        <span class="pulse-dot"></span>
+        <span>محرك التدقيق الذكي نشط • تخزين محلي</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sm" style="flex:1; justify-content:center;" id="btn-export-json">تصدير JSON</button>
+        <button class="btn btn-sm" style="flex:1; justify-content:center;" id="btn-reset-demo">استعادة التجربة</button>
+      </div>
+      <input type="file" id="import-json-input" accept=".json" style="display:none;">
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menu-toggle" aria-label="فتح القائمة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div>
+          <div class="page-heading" id="page-title">لوحة التحكم والتحليلات الذكية</div>
+          <div class="page-subtitle" id="page-subtitle">نظرة شاملة على السجلات المدنية، الأسر، ومؤشرات جودة البيانات</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn" id="btn-import-trigger">استيراد JSON</button>
+        <button class="btn btn-primary" id="btn-open-add">
+          <span>+ إضافة سجل مواطن</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="section-view active" id="view-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi-card" style="--kpi-color: var(--accent-cyan);">
+            <div class="kpi-top">
+              <span class="kpi-label">إجمالي المواطنين المسجلين</span>
+              <div class="kpi-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                </svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpi-total-citizens">0</div>
+            <div class="kpi-meta"><span class="tag-pos" id="kpi-active-pct">0%</span> سجلات نشطة ومعتمدة</div>
+          </div>
+
+          <div class="kpi-card" style="--kpi-color: var(--accent-teal);">
+            <div class="kpi-top">
+              <span class="kpi-label">عدد الأسر المقيدة</span>
+              <div class="kpi-icon" style="background: rgba(20, 184, 166, 0.14); color: var(--accent-teal);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpi-total-families">0</div>
+            <div class="kpi-meta">متوسط حجم الأسرة: <strong id="kpi-avg-family" style="color:var(--text-primary);">0</strong> أفراد</div>
+          </div>
+
+          <div class="kpi-card" style="--kpi-color: var(--accent-emerald);">
+            <div class="kpi-top">
+              <span class="kpi-label">مؤشر جودة البيانات AI</span>
+              <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.14); color: var(--accent-emerald);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpi-quality-score">100%</div>
+            <div class="kpi-meta">بناءً على فحص الهوية والتواريخ والربط الأسري</div>
+          </div>
+
+          <div class="kpi-card" style="--kpi-color: var(--accent-amber);">
+            <div class="kpi-top">
+              <span class="kpi-label">تنبيهات وتناقضات مكتشفة</span>
+              <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.14); color: var(--accent-amber);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpi-anomalies-count">0</div>
+            <div class="kpi-meta"><span class="tag-warn">يتطلب مراجعة</span> أو إصلاح ذكي</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">التوزيع الجغرافي حسب المحافظة / المدينة</h2>
+              <span style="font-size:0.78rem; color:var(--text-muted);">تحديث فوري</span>
+            </div>
+            <div id="chart-cities"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">توزيع الحالة الاجتماعية وحالة القيد</h2>
+              <span style="font-size:0.78rem; color:var(--text-muted);">تحليل ديموغرافي</span>
+            </div>
+            <div id="chart-status"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">آخر السجلات والعمليات الحديثة</h2>
+            <button class="btn btn-sm" id="btn-go-citizens">عرض قاعدة البيانات الكاملة</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>رقم الهوية</th>
+                  <th>الاسم الكامل</th>
+                  <th>رقم الأسرة</th>
+                  <th>المحافظة</th>
+                  <th>الحالة المدنية</th>
+                  <th>حالة السجل</th>
+                </tr>
+              </thead>
+              <tbody id="recent-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-view" id="view-citizens">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">سجل المواطنين والأسر</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-teal btn-sm" id="btn-run-scan-top">فحص ذكي للبيانات</button>
+              <button class="btn btn-primary btn-sm" id="btn-open-add-2">+ إضافة مواطن</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="search-input" placeholder="ابحث بالاسم، رقم الهوية، رقم الأسرة، أو العنوان...">
+            </div>
+            <div class="filter-group">
+              <select id="filter-city">
+                <option value="">كل المحافظات</option>
+                <option value="غزة">غزة</option>
+                <option value="رفح">رفح</option>
+                <option value="الوسطى">الوسطى</option>
+                <option value="خانيونس">خانيونس</option>
+                <option value="القدس">القدس</option>
+              </select>
+              <select id="filter-status">
+                <option value="">كل حالات السجل</option>
+                <option value="نشط">نشط</option>
+                <option value="قيد المراجعة">قيد المراجعة</option>
+                <option value="تنبيه بيانات">تنبيه بيانات</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>رقم الهوية (9 أرقام)</th>
+                  <th>الاسم الرباعي</th>
+                  <th>تاريخ الميلاد</th>
+                  <th>الحالة الاجتماعية</th>
+                  <th>رقم الأسرة (الأفراد)</th>
+                  <th>المحافظة والعنوان</th>
+                  <th>حالة السجل</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="citizens-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-view" id="view-ai-engine">
+        <div class="grid-ai-split">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">محرك كشف التناقضات والبيانات الناقصة</h2>
+              <button class="btn btn-primary btn-sm" id="btn-rescan">إعادة الفحص الآن</button>
+            </div>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:16px;">
+              يقوم المحرك تلقائياً بمراجعة صيغة أرقام الهوية، تطابق تواريخ الميلاد، تناسق الحالة الاجتماعية مع العمر، وترابط أرقام الأسر مع اقتراح إصلاح مباشر.
+            </p>
+            <div id="anomalies-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">المساعد التحليلي للسجل المدني</h2>
+            </div>
+            <div class="chat-box">
+              <div class="chat-messages" id="chat-messages"></div>
+              <div class="quick-prompts">
+                <button class="chip-btn" data-q="ملخص إحصائي سريع عن السكان والأسر">ملخص إحصائي</button>
+                <button class="chip-btn" data-q="ما هي أبرز الأخطاء المكتشفة في قاعدة البيانات؟">الأخطاء المكتشفة</button>
+                <button class="chip-btn" data-q="كم عدد الأسر المسجلة في رفح أو غزة؟">توزيع الأسر</button>
+              </div>
+              <form class="chat-input-row" id="chat-form">
+                <input type="text" id="chat-input" placeholder="اسأل المساعد عن الإحصاءات أو جودة السجلات..." autocomplete="off">
+                <button type="submit" class="btn btn-primary btn-sm">إرسال</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-view" id="view-certificates">
+        <div class="grid-2">
+          <div class="card no-print">
+            <div class="card-header">
+              <h2 class="card-title">إعداد وثيقة القيد الرسمية</h2>
+            </div>
+            <div class="form-grid">
+              <div class="form-group full">
+                <label for="cert-citizen-select">اختر المواطن من قاعدة البيانات</label>
+                <select id="cert-citizen-select"></select>
+              </div>
+              <div class="form-group">
+                <label for="cert-type">نوع الوثيقة</label>
+                <select id="cert-type">
+                  <option value="شهادة قيد فردي معتمدة">شهادة قيد فردي معتمدة</option>
+                  <option value="بيان قيد أسرة وتكوين عائلي">بيان قيد أسرة وتكوين عائلي</option>
+                  <option value="إفادة بيانات هوية وإقامة">إفادة بيانات هوية وإقامة</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cert-office">مكتب الأحوال المدنية المصدر</label>
+                <input type="text" id="cert-office" value="مكتب السجل المدني المركزي — الإدارة الرقمية">
+              </div>
+              <div class="form-group full">
+                <label for="cert-purpose">الغرض من استخراج الوثيقة</label>
+                <input type="text" id="cert-purpose" value="تحديث البيانات الإدارية والخدمات الرسمية">
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btn-print-cert">طباعة الوثيقة / حفظ PDF</button>
+              <button class="btn btn-teal" id="btn-download-cert-html">تحميل نسخة وثيقة (.html)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header no-print">
+              <h2 class="card-title">معاينة الوثيقة الرسمية</h2>
+              <span class="status-pill status-active" id="cert-verify-badge">رمز تحقق رقمي نشط</span>
+            </div>
+            <div class="cert-preview" id="cert-preview-box">
+              <div class="cert-header">
+                <div>
+                  <div style="font-weight:800; font-size:1.1rem; color:#0f172a;">منظومة السجل المدني الذكي</div>
+                  <div id="preview-office" style="font-size:0.8rem; color:#475569;">مكتب السجل المدني المركزي — الإدارة الرقمية</div>
+                </div>
+                <span class="cert-badge" id="preview-doc-type">شهادة قيد فردي معتمدة</span>
+              </div>
+
+              <p style="font-size:0.88rem; color:#334155; margin-bottom:14px;">
+                تشهد المنظومة الرقمية للأحوال المدنية بأن البيانات التالية مقيدة وفق السجلات المحفوظة في قاعدة البيانات المعتمدة:
+              </p>
+
+              <div class="cert-grid">
+                <div>
+                  <div class="cert-field-label">الاسم الكامل</div>
+                  <div class="cert-field-val" id="prev-name">—</div>
+                </div>
+                <div>
+                  <div class="cert-field-label">رقم الهوية الوطنية</div>
+                  <div class="cert-field-val" id="prev-nid">—</div>
+                </div>
+                <div>
+                  <div class="cert-field-label">تاريخ الميلاد</div>
+                  <div class="cert-field-val" id="prev-dob">—</div>
+                </div>
+                <div>
+                  <div class="cert-field-label">الحالة الاجتماعية</div>
+                  <div class="cert-field-val" id="prev-marital">—</div>
+                </div>
+                <div>
+                  <div class="cert-field-label">رقم الأسرة وعدد الأفراد</div>
+                  <div class="cert-field-val" id="prev-family">—</div>
+                </div>
+                <div>
+                  <div class="cert-field-label">محل الإقامة</div>
+                  <div class="cert-field-val" id="prev-address">—</div>
+                </div>
+              </div>
+
+              <div style="font-size:0.84rem; color:#334155; background:#f1f5f9; padding:10px 14px; border-radius:8px;">
+                <strong>الغرض:</strong> <span id="prev-purpose">تحديث البيانات الإدارية والخدمات الرسمية</span>
+              </div>
+
+              <div class="cert-footer">
+                <div>
+                  <div>تاريخ الإصدار: <strong id="prev-date"></strong></div>
+                  <div>رقم المرجع: <strong id="prev-ref"></strong></div>
+                </div>
+                <div style="text-align:left;">
+                  <div style="font-weight:800; color:#0f172a;">ختم التحقق الإلكتروني</div>
+                  <div style="font-size:0.75rem; color:#0284c7;">AI-VERIFIED REGISTRY</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="citizen-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modal-title" style="font-size:1.05rem; font-weight:800;">إضافة سجل مواطن جديد</h3>
+      <button class="btn btn-sm" id="btn-close-modal" type="button">✕</button>
+    </div>
+    <form id="citizen-form">
+      <input type="hidden" id="edit-index" value="-1">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="f-nid">رقم الهوية (9 أرقام)</label>
+          <input type="text" id="f-nid" required maxlength="15" placeholder="مثال: 904812356">
+        </div>
+        <div class="form-group">
+          <label for="f-fullname">الاسم الرباعي الكامل</label>
+          <input type="text" id="f-fullname" required placeholder="مثال: يوسف محمود أحمد سالم">
+        </div>
+        <div class="form-group">
+          <label for="f-dob">تاريخ الميلاد</label>
+          <input type="date" id="f-dob" required>
+        </div>
+        <div class="form-group">
+          <label for="f-marital">الحالة الاجتماعية</label>
+          <select id="f-marital">
+            <option value="أعزب / عزباء">أعزب / عزباء</option>
+            <option value="متزوج / متزوجة">متزوج / متزوجة</option>
+            <option value="مطلق / مطلقة">مطلق / مطلقة</option>
+            <option value="أرمل / أرملة">أرمل / أرملة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-family-id">رقم ملف الأسرة</label>
+          <input type="text" id="f-family-id" required placeholder="مثال: FAM-101">
+        </div>
+        <div class="form-group">
+          <label for="f-family-size">عدد أفراد الأسرة</label>
+          <input type="number" id="f-family-size" min="1" max="30" value="4" required>
+        </div>
+        <div class="form-group">
+          <label for="f-city">المحافظة</label>
+          <select id="f-city">
+            <option value="غزة">غزة</option>
+            <option value="رفح">رفح</option>
+            <option value="الوسطى">الوسطى</option>
+            <option value="خانيونس">خانيونس</option>
+            <option value="القدس">القدس</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-status">حالة السجل</label>
+          <select id="f-status">
+            <option value="نشط">نشط</option>
+            <option value="قيد المراجعة">قيد المراجعة</option>
+            <option value="تنبيه بيانات">تنبيه بيانات</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label for="f-address">العنوان التفصيلي / الحي</label>
+          <input type="text" id="f-address" required placeholder="مثال: حي الرمال - شارع الوحدة">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btn-cancel-modal">إلغاء</button>
+        <button type="submit" class="btn btn-primary">حفظ السجل</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = "smart_civil_registry_v2";
+
+  const SEED_RECORDS = [
+    {
+      nid: "904182735",
+      fullName: "إبراهيم خليل حسن منصور",
+      dob: "1998-04-12",
+      marital: "متزوج / متزوجة",
+      familyId: "FAM-204",
+      familySize: 5,
+      city: "غزة",
+      address: "حي النصر - قرب مفترق الجامعة",
+      status: "نشط"
+    },
+    {
+      nid: "908451290",
+      fullName: "ديما سامي عمر الشوا",
+      dob: "2002-09-21",
+      marital: "أعزب / عزباء",
+      familyId: "FAM-204",
+      familySize: 5,
+      city: "غزة",
+      address: "حي النصر - قرب مفترق الجامعة",
+      status: "نشط"
+    },
+    {
+      nid: "912004817",
+      fullName: "طارق نبيل محمد أبو سمرة",
+      dob: "1985-01-30",
+      marital: "متزوج / متزوجة",
+      familyId: "FAM-311",
+      familySize: 6,
+      city: "رفح",
+      address: "حي الجنينة - الشارع الرئيسي",
+      status: "نشط"
+    },
+    {
+      nid: "91577234",
+      fullName: "سلمى عادل يوسف بركات",
+      dob: "2019-06-15",
+      marital: "متزوج / متزوجة",
+      familyId: "FAM-402",
+      familySize: 3,
+      city: "الوسطى",
+      address: "الزوايدة - المنطقة الوسطى",
+      status: "تنبيه بيانات"
+    },
+    {
+      nid: "919338012",
+      fullName: "مروان حسام سعيد النجار",
+      dob: "1992-11-08",
+      marital: "أعزب / عزباء",
+      familyId: "FAM-518",
+      familySize: 4,
+      city: "خانيونس",
+      address: "البلد - شارع البحر",
+      status: "قيد المراجعة"
+    },
+    {
+      nid: "923661904",
+      fullName: "هبة كريم محمود حمدان",
+      dob: "1995-03-19",
+      marital: "متزوج / متزوجة",
+      familyId: "FAM-311",
+      familySize: 6,
+      city: "رفح",
+      address: "حي الجنينة - الشارع الرئيسي",
+      status: "نشط"
+    }
+  ];
+
+  let records = [];
+  let anomalies = [];
+
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          records = parsed;
+          return;
+        }
+      }
+    } catch (e) {}
+    records = JSON.parse(JSON.stringify(SEED_RECORDS));
+    saveRecords();
+  }
+
+  function saveRecords() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+  }
+
+  function computeAge(dobStr) {
+    if (!dobStr) return null;
+    const d = new Date(dobStr);
+    if (isNaN(d.getTime())) return null;
+    const now = new Date();
+    let age = now.getFullYear() - d.getFullYear();
+    const m = now.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+    return age;
+  }
+
+  function detectAnomalies() {
+    const found = [];
+    const nidCounts = {};
+    records.forEach(r => {
+      const key = (r.nid || "").trim();
+      nidCounts[key] = (nidCounts[key] || 0) + 1;
+    });
+
+    records.forEach((r, idx) => {
+      const cleanNid = (r.nid || "").replace(/\D/g, "");
+      const age = computeAge(r.dob);
+
+      if (cleanNid.length !== 9) {
+        found.push({
+          id: "nid-len-" + idx,
+          recordIndex: idx,
+          severity: "high",
+          title: "صيغة رقم هوية غير مكتملة (" + r.fullName + ")",
+          desc: 'رقم الهوية الحالي "' + r.nid + '" لا يتكون من 9 أرقام قياسية.',
+          fixLabel: "إكمال رقم الهوية تلقائياً",
+          applyFix: () => {
+            const padded = (cleanNid + "900000000").slice(0, 9);
+            records[idx].nid = padded;
+            records[idx].status = "نشط";
+          }
+        });
+      }
+
+      if (nidCounts[(r.nid || "").trim()] > 1) {
+        found.push({
+          id: "nid-dup-" + idx,
+          recordIndex: idx,
+          severity: "high",
+          title: "تكرار رقم الهوية (" + r.nid + ")",
+          desc: "رقم الهوية مكرر لأكثر من سجل في قاعدة البيانات.",
+          fixLabel: "توليد رقم فريد للسجل",
+          applyFix: () => {
+            const randSuffix = Math.floor(10000000 + Math.random() * 89999999);
+            records[idx].nid = String(randSuffix).slice(0, 9);
+          }
+        });
+      }
+
+      if (age !== null && age < 16 && r.marital !== "أعزب / عزباء") {
+        found.push({
+          id: "age-marital-" + idx,
+          recordIndex: idx,
+          severity: "medium",
+          title: "عدم تناسق العمر مع الحالة الاجتماعية (" + r.fullName + ")",
+          desc: "العمر المحسوب (" + age + ' سنة) لا يتوافق مع الحالة "' + r.marital + '".',
+          fixLabel: "ضبط الحالة إلى أعزب / عزباء",
+          applyFix: () => {
+            records[idx].marital = "أعزب / عزباء";
+            records[idx].status = "نشط";
+          }
+        });
+      }
+
+      if (r.status === "تنبيه بيانات" && found.filter(f => f.recordIndex === idx).length === 0) {
+        found.push({
+          id: "flag-review-" + idx,
+          recordIndex: idx,
+          severity: "medium",
+          title: "سجل موسوم بتنبيه بيانات (" + r.fullName + ")",
+          desc: "السجل بحاجة إلى اعتماد نهائي بعد التحقق من العنوان والأسرة.",
+          fixLabel: "اعتماد السجل كـ نشط",
+          applyFix: () => {
+            records[idx].status = "نشط";
+          }
+        });
+      }
+    });
+
+    anomalies = found;
+  }
+
+  function getUniqueFamiliesCount() {
+    const set = new Set(records.map(r => (r.familyId || "").trim()).filter(Boolean));
+    return set.size;
+  }
+
+  function renderDashboard() {
+    detectAnomalies();
+    const total = records.length;
+    const activeCount = records.filter(r => r.status === "نشط").length;
+    const activePct = total ? Math.round((activeCount / total) * 100) : 0;
+    const famCount = getUniqueFamiliesCount();
+
+    const familySizesMap = {};
+    records.forEach(r => {
+      if (r.familyId) {
+        familySizesMap[r.familyId] = Math.max(familySizesMap[r.familyId] || 0, Number(r.familySize) || 1);
+      }
+    });
+    const sizesArr = Object.values(familySizesMap);
+    const avgFam = sizesArr.length
+      ? (sizesArr.reduce((a, b) => a + b, 0) / sizesArr.length).toFixed(1)
+      : "0.0";
+
+    const penalty = Math.min(45, anomalies.length * 9);
+    const qualityScore = Math.max(55, 100 - penalty);
+
+    document.getElementById("kpi-total-citizens").textContent = total;
+    document.getElementById("kpi-active-pct").textContent = activePct + "%";
+    document.getElementById("kpi-total-families").textContent = famCount;
+    document.getElementById("kpi-avg-family").textContent = avgFam;
+    document.getElementById("kpi-quality-score").textContent = qualityScore + "%";
+    document.getElementById("kpi-anomalies-count").textContent = anomalies.length;
+
+    document.getElementById("badge-citizens").textContent = total;
+    const anomBadge = document.getElementById("badge-anomalies");
+    anomBadge.textContent = anomalies.length;
+    anomBadge.className = "nav-badge " + (anomalies.length > 0 ? "warn" : "");
+
+    const cityCounts = {};
+    records.forEach(r => {
+      cityCounts[r.city] = (cityCounts[r.city] || 0) + 1;
+    });
+    const cityBox = document.getElementById("chart-cities");
+    const sortedCities = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]);
+    cityBox.innerHTML = sortedCities.length
+      ? sortedCities.map(([city, cnt]) => {
+          const pct = total ? Math.round((cnt / total) * 100) : 0;
+          return `
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span><strong>${escapeHtml(city)}</strong></span>
+                <span>${cnt} مواطن (${pct}%)</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            </div>`;
+        }).join("")
+      : `<p style="color:var(--text-muted); font-size:0.86rem;">لا توجد بيانات لعرضها.</p>`;
+
+    const statusCounts = { "نشط": 0, "قيد المراجعة": 0, "تنبيه بيانات": 0 };
+    records.forEach(r => {
+      statusCounts[r.status] = (statusCounts[r.status] || 0) + 1;
+    });
+    const statusBox = document.getElementById("chart-status");
+    statusBox.innerHTML = Object.entries(statusCounts).map(([st, cnt]) => {
+      const pct = total ? Math.round((cnt / total) * 100) : 0;
+      const color = st === "نشط" ? "var(--accent-emerald)" : st === "قيد المراجعة" ? "var(--accent-cyan)" : "var(--accent-amber)";
+      return `
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span><strong>${escapeHtml(st)}</strong></span>
+            <span>${cnt} سجل (${pct}%)</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${pct}%; background:${color};"></div>
+          </div>
+        </div>`;
+    }).join("");
+
+    const recentBody = document.getElementById("recent-table-body");
+    recentBody.innerHTML = records.slice(0, 5).map(r => `
+      <tr>
+        <td><strong>${escapeHtml(r.nid)}</strong></td>
+        <td>${escapeHtml(r.fullName)}</td>
+        <td>${escapeHtml(r.familyId)}</td>
+        <td>${escapeHtml(r.city)}</td>
+        <td>${escapeHtml(r.marital)}</td>
+        <td>${renderStatusBadge(r.status)}</td>
+      </tr>
+    `).join("") || `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">لا توجد سجلات بعد</td></tr>`;
+  }
+
+  function renderStatusBadge(status) {
+    if (status === "نشط") return `<span class="status-pill status-active">● نشط</span>`;
+    if (status === "تنبيه بيانات") return `<span class="status-pill status-anomaly">▲ تنبيه بيانات</span>`;
+    return `<span class="status-pill status-review">◐ قيد المراجعة</span>`;
+  }
+
+  function renderCitizensTable() {
+    const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+    const cityFilter = document.getElementById("filter-city").value;
+    const statusFilter = document.getElementById("filter-status").value;
+
+    const tbody = document.getElementById("citizens-table-body");
+    const filtered = records
+      .map((rec, originalIndex) => ({ rec, originalIndex }))
+      .filter(({ rec }) => {
+        const matchCity = !cityFilter || rec.city === cityFilter;
+        const matchStatus = !statusFilter || rec.status === statusFilter;
+        const hay = `${rec.nid} ${rec.fullName} ${rec.familyId} ${rec.city} ${rec.address}`.toLowerCase();
+        const matchSearch = !q || hay.includes(q);
+        return matchCity && matchStatus && matchSearch;
+      });
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">لا توجد نتائج مطابقة للبحث أو التصفية الحالية.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(({ rec, originalIndex }) => `
+      <tr>
+        <td><strong>${escapeHtml(rec.nid)}</strong></td>
+        <td>${escapeHtml(rec.fullName)}</td>
+        <td>${escapeHtml(rec.dob)}</td>
+        <td>${escapeHtml(rec.marital)}</td>
+        <td>${escapeHtml(rec.familyId)} <span style="color:var(--text-muted);">(${rec.familySize || 1})</span></td>
+        <td><strong>${escapeHtml(rec.city)}</strong> — <span style="color:var(--text-secondary);">${escapeHtml(rec.address)}</span></td>
+        <td>${renderStatusBadge(rec.status)}</td>
+        <td>
+          <div class="actions-cell">
+            <button type="button" class="btn btn-sm" data-edit-idx="${originalIndex}">تعديل</button>
+            <button type="button" class="btn btn-sm btn-danger" data-del-idx="${originalIndex}">حذف</button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    tbody.querySelectorAll("[data-edit-idx]").forEach(btn => {
+      btn.addEventListener("click", () => openEditModal(Number(btn.dataset.editIdx)));
+    });
+    tbody.querySelectorAll("[data-del-idx]").forEach(btn => {
+      btn.addEventListener("click", () => deleteRecord(Number(btn.dataset.delIdx)));
+    });
+  }
+
+  function renderAnomalies() {
+    detectAnomalies();
+    const container = document.getElementById("anomalies-list");
+    if (!anomalies.length) {
+      container.innerHTML = `
+        <div style="padding:24px; text-align:center; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25); border-radius:12px;">
+          <div style="font-weight:800; color:#34d399; margin-bottom:4px;">✓ قاعدة البيانات متسقة بالكامل</div>
+          <div style="font-size:0.84rem; color:var(--text-secondary);">لم يرصد محرك الذكاء الاصطناعي أي تناقضات أو أخطاء في السجلات الحالية.</div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = anomalies.map((a, idx) => `
+      <div class="anomaly-item ${a.severity === "high" ? "high" : ""}">
+        <div>
+          <div class="anomaly-title">
+            <span>${a.severity === "high" ? "⛔" : "⚠️"}</span>
+            <span>${escapeHtml(a.title)}</span>
+          </div>
+          <div class="anomaly-desc">${escapeHtml(a.desc)}</div>
+          <div class="anomaly-fix">الإجراء المقترح: ${escapeHtml(a.fixLabel)}</div>
+        </div>
+        <button type="button" class="btn btn-teal btn-sm" data-fix-idx="${idx}">تطبيق الإصلاح</button>
+      </div>
+    `).join("");
+
+    container.querySelectorAll("[data-fix-idx]").forEach(btn => {
+      btn.addEventListener("click", () => applyAnomalyFix(Number(btn.dataset.fixIdx)));
+    });
+  }
+
+  function applyAnomalyFix(anomalyIdx) {
+    const item = anomalies[anomalyIdx];
+    if (!item || typeof item.applyFix !== "function") return;
+    item.applyFix();
+    saveRecords();
+    refreshAll();
+    showToast("تم تطبيق الإصلاح الذكي وتحديث السجل بنجاح");
+  }
+
+  function deleteRecord(index) {
+    const target = records[index];
+    if (!target) return;
+    records.splice(index, 1);
+    saveRecords();
+    refreshAll();
+    showToast("تم حذف سجل: " + target.fullName);
+  }
+
+  function openAddModal() {
+    document.getElementById("modal-title").textContent = "إضافة سجل مواطن جديد";
+    document.getElementById("edit-index").value = "-1";
+    document.getElementById("citizen-form").reset();
+    document.getElementById("f-family-size").value = "4";
+    document.getElementById("citizen-modal").classList.add("open");
+  }
+
+  function openEditModal(index) {
+    const r = records[index];
+    if (!r) return;
+    document.getElementById("modal-title").textContent = "تعديل بيانات السجل المدني";
+    document.getElementById("edit-index").value = String(index);
+    document.getElementById("f-nid").value = r.nid || "";
+    document.getElementById("f-fullname").value = r.fullName || "";
+    document.getElementById("f-dob").value = r.dob || "";
+    document.getElementById("f-marital").value = r.marital || "أعزب / عزباء";
+    document.getElementById("f-family-id").value = r.familyId || "";
+    document.getElementById("f-family-size").value = r.familySize || 1;
+    document.getElementById("f-city").value = r.city || "غزة";
+    document.getElementById("f-address").value = r.address || "";
+    document.getElementById("f-status").value = r.status || "نشط";
+    document.getElementById("citizen-modal").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("citizen-modal").classList.remove("open");
+  }
+
+  document.getElementById("citizen-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const editIdx = parseInt(document.getElementById("edit-index").value, 10);
+    const entry = {
+      nid: document.getElementById("f-nid").value.trim(),
+      fullName: document.getElementById("f-fullname").value.trim(),
+      dob: document.getElementById("f-dob").value,
+      marital: document.getElementById("f-marital").value,
+      familyId: document.getElementById("f-family-id").value.trim().toUpperCase(),
+      familySize: parseInt(document.getElementById("f-family-size").value, 10) || 1,
+      city: document.getElementById("f-city").value,
+      address: document.getElementById("f-address").value.trim(),
+      status: document.getElementById("f-status").value
+    };
+
+    if (editIdx >= 0 && records[editIdx]) {
+      records[editIdx] = entry;
+      showToast("تم تحديث بيانات المواطن بنجاح");
+    } else {
+      records.unshift(entry);
+      showToast("تمت إضافة سجل المواطن إلى قاعدة البيانات");
+    }
+
+    saveRecords();
+    closeModal();
+    refreshAll();
+  });
+
+  function populateCertificateSelect() {
+    const sel = document.getElementById("cert-citizen-select");
+    const prevVal = sel.value;
+    sel.innerHTML = records.map((r, i) => `
+      <option value="${i}">${escapeHtml(r.fullName)} — (${escapeHtml(r.nid)})</option>
+    `).join("");
+    if (prevVal && records[prevVal]) sel.value = prevVal;
+    updateCertificatePreview();
+  }
+
+  function updateCertificatePreview() {
+    const idx = parseInt(document.getElementById("cert-citizen-select").value || "0", 10);
+    const r = records[idx] || records[0];
+    const docType = document.getElementById("cert-type").value;
+    const office = document.getElementById("cert-office").value;
+    const purpose = document.getElementById("cert-purpose").value;
+
+    document.getElementById("preview-doc-type").textContent = docType;
+    document.getElementById("preview-office").textContent = office;
+    document.getElementById("prev-purpose").textContent = purpose;
+
+    if (r) {
+      document.getElementById("prev-name").textContent = r.fullName;
+      document.getElementById("prev-nid").textContent = r.nid;
+      document.getElementById("prev-dob").textContent = r.dob;
+      document.getElementById("prev-marital").textContent = r.marital;
+      document.getElementById("prev-family").textContent = r.familyId + " (" + (r.familySize || 1) + " أفراد)";
+      document.getElementById("prev-address").textContent = r.city + " - " + r.address;
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("prev-date").textContent = today;
+    document.getElementById("prev-ref").textContent = "CR-" + today.replace(/-/g, "") + "-" + String((idx + 1) * 107);
+  }
+
+  document.getElementById("btn-download-cert-html").addEventListener("click", () => {
+    const certHtml = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>وثيقة قيد رسمية</title>
+<style>
+  body { font-family: Tahoma, Arial, sans-serif; background: #f1f5f9; padding: 32px; color: #0f172a; }
+  .box { max-width: 720px; margin: auto; background: #fff; border: 3px double #0284c7; border-radius: 12px; padding: 28px; }
+  .cert-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #cbd5e1; padding-bottom: 16px; margin-bottom: 22px; }
+  .cert-badge { background: #e0f2fe; color: #0369a1; font-weight: 800; font-size: 12px; padding: 5px 12px; border-radius: 999px; }
+  .cert-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0; }
+  .cert-field-label { font-size: 12px; color: #64748b; font-weight: bold; }
+  .cert-field-val { font-weight: bold; font-size: 15px; }
+  .cert-footer { margin-top: 24px; padding-top: 14px; border-top: 1px dashed #94a3b8; display: flex; justify-content: space-between; font-size: 13px; color: #475569; }
+</style>
+</head>
+<body>
+<div class="box">${document.getElementById("cert-preview-box").innerHTML}</div>
+</body>
+</html>`;
+    const blob = new Blob([certHtml], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "وثيقة-قيد-" + Date.now() + ".html";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("تم تحميل نسخة الوثيقة بصيغة HTML");
+  });
+
+  const chatMessages = document.getElementById("chat-messages");
+  function appendMsg(text, sender = "bot") {
+    const div = document.createElement("div");
+    div.className = "msg " + sender;
+    div.textContent = text;
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function answerAssistant(query) {
+    detectAnomalies();
+    const q = query.trim();
+    const total = records.length;
+    const famCount = getUniqueFamiliesCount();
+
+    if (/إحصاء|ملخص|عدد|سكان/i.test(q)) {
+      return "يضم السجل حالياً " + total + " مواطناً موزعين على " + famCount + " أسر، ويبلغ عدد التنبيهات المكتشفة بواسطة الذكاء الاصطناعي " + anomalies.length + " تنبيهاً.";
+    }
+    if (/خطأ|أخطاء|تناقض|تنبيه|فحص/i.test(q)) {
+      if (!anomalies.length) return "لا توجد أخطاء أو تناقضات مسجلة حالياً؛ جميع السجلات متسقة.";
+      return "تم رصد " + anomalies.length + " ملاحظة:
+" + anomalies.map((a, i) => (i + 1) + ". " + a.title + " — " + a.fixLabel).join("
+");
+    }
+    if (/رفح|غزة|الوسطى|خانيونس|أسر|توزيع/i.test(q)) {
+      const byCity = {};
+      records.forEach(r => byCity[r.city] = (byCity[r.city] || 0) + 1);
+      return "التوزيع الحالي حسب المحافظة:
+" + Object.entries(byCity).map(([c, n]) => "• " + c + ": " + n + " سجل").join("
+");
+    }
+    return 'تم تحليل استفسارك ضمن قاعدة بيانات السجل (' + total + ' سجل و' + famCount + ' أسرة). يمكنك طلب "ملخص إحصائي" أو "الأخطاء المكتشفة" أو "توزيع الأسر" للحصول على تقرير فوري.';
+  }
+
+  document.getElementById("chat-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("chat-input");
+    const val = inp.value.trim();
+    if (!val) return;
+    appendMsg(val, "user");
+    inp.value = "";
+    setTimeout(() => appendMsg(answerAssistant(val), "bot"), 180);
+  });
+
+  document.querySelectorAll(".chip-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const q = btn.getAttribute("data-q");
+      appendMsg(q, "user");
+      setTimeout(() => appendMsg(answerAssistant(q), "bot"), 180);
+    });
+  });
+
+  document.getElementById("btn-export-json").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "civil-registry-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("تم تصدير قاعدة البيانات بصيغة JSON");
+  });
+
+  document.getElementById("btn-import-trigger").addEventListener("click", () => {
+    document.getElementById("import-json-input").click();
+  });
+
+  document.getElementById("import-json-input").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!Array.isArray(data)) throw new Error("Invalid format");
+        records = data;
+        saveRecords();
+        refreshAll();
+        showToast("تم استيراد " + data.length + " سجلاً بنجاح");
+      } catch (err) {
+        showToast("تعذر قراءة الملف: تأكد أنه ملف JSON صالح");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  document.getElementById("btn-reset-demo").addEventListener("click", () => {
+    records = JSON.parse(JSON.stringify(SEED_RECORDS));
+    saveRecords();
+    refreshAll();
+    showToast("تمت استعادة البيانات التجريبية الافتراضية");
+  });
+
+  const TAB_META = {
+    dashboard: {
+      title: "لوحة التحكم والتحليلات الذكية",
+      subtitle: "نظرة شاملة على السجلات المدنية، الأسر، ومؤشرات جودة البيانات"
+    },
+    citizens: {
+      title: "قاعدة بيانات المواطنين والأسر",
+      subtitle: "إدارة السجلات، البحث الفوري، التصفية، والتعديل المباشر"
+    },
+    "ai-engine": {
+      title: "الذكاء الاصطناعي والتدقيق",
+      subtitle: "اكتشاف التناقضات تلقائياً، إصلاح فوري، ومساعد تحليلي للبيانات"
+    },
+    certificates: {
+      title: "إصدار الوثائق الرسمية",
+      subtitle: "توليد شهادات القيد المعتمدة ومعاينتها للطباعة أو التحميل"
+    }
+  };
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+    document.querySelectorAll(".section-view").forEach(v => v.classList.toggle("active", v.id === "view-" + tabName));
+    const meta = TAB_META[tabName] || TAB_META.dashboard;
+    document.getElementById("page-title").textContent = meta.title;
+    document.getElementById("page-subtitle").textContent = meta.subtitle;
+    document.getElementById("sidebar").classList.remove("open");
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById("btn-go-citizens").addEventListener("click", () => switchTab("citizens"));
+
+  document.getElementById("menu-toggle").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+  });
+
+  document.getElementById("btn-open-add").addEventListener("click", openAddModal);
+  document.getElementById("btn-open-add-2").addEventListener("click", openAddModal);
+  document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+  document.getElementById("btn-cancel-modal").addEventListener("click", closeModal);
+  document.getElementById("citizen-modal").addEventListener("click", (e) => {
+    if (e.target.id === "citizen-modal") closeModal();
+  });
+
+  document.getElementById("btn-rescan").addEventListener("click", () => {
+    renderAnomalies();
+    showToast("اكتمل الفحص الذكي لقاعدة البيانات");
+  });
+
+  document.getElementById("btn-run-scan-top").addEventListener("click", () => {
+    switchTab("ai-engine");
+    renderAnomalies();
+    showToast("تم تشغيل محرك التدقيق الذكي");
+  });
+
+  document.getElementById("search-input").addEventListener("input", renderCitizensTable);
+  document.getElementById("filter-city").addEventListener("change", renderCitizensTable);
+  document.getElementById("filter-status").addEventListener("change", renderCitizensTable);
+
+  ["cert-citizen-select", "cert-type", "cert-office", "cert-purpose"].forEach(id => {
+    document.getElementById(id).addEventListener("input", updateCertificatePreview);
+    document.getElementById(id).addEventListener("change", updateCertificatePreview);
+  });
+
+  document.getElementById("btn-print-cert").addEventListener("click", () => window.print());
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function refreshAll() {
+    renderDashboard();
+    renderCitizensTable();
+    renderAnomalies();
+    populateCertificateSelect();
+  }
+
+  loadRecords();
+  appendMsg("مرحباً بك في المساعد التحليلي للسجل المدني الذكي. يمكنك سؤالي عن أعداد السكان والأسر، أو مراجعة التناقضات المكتشفة في البيانات.");
+  refreshAll();
+</script>
+</body>
+</html>
