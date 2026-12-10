@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>السجل المدني — إدارة المواطنين والأسر</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f7fb;
+  --card:#ffffff;
+  --soft:#f8fafc;
+  --line:#e2e8f0;
+  --text:#0f172a;
+  --muted:#64748b;
+  --blue:#0284c7;
+  --blue-hover:#0369a1;
+  --blue-soft:#e0f2fe;
+  --ok-bg:#dcfce7;
+  --ok-tx:#15803d;
+  --warn-bg:#fef3c7;
+  --warn-tx:#b45309;
+  --err-bg:#fee2e2;
+  --err-tx:#b91c1c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Cairo',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+}
+.shell{display:flex;min-height:100vh}
+
+.nav{
+  width:240px;
+  background:var(--card);
+  border-left:1px solid var(--line);
+  padding:20px 14px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  height:100vh;
+  z-index:40;
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:4px 8px 16px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:14px;
+}
+.logo-box{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--blue);color:#fff;
+  display:grid;place-items:center;
+  font-weight:800;font-size:1.05rem;
+}
+.logo-title{font-weight:800;font-size:.96rem}
+.logo-sub{font-size:.73rem;color:var(--muted)}
+
+.tabs{list-style:none;display:flex;flex-direction:column;gap:4px}
+.tabs button{
+  width:100%;background:none;border:none;
+  font-family:inherit;font-size:.88rem;font-weight:700;
+  color:var(--muted);padding:10px 12px;border-radius:9px;
+  cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+  text-align:right;
+}
+.tabs button:hover{background:var(--soft);color:var(--text)}
+.tabs button.active{background:var(--blue-soft);color:var(--blue-hover)}
+.pill{
+  font-size:.73rem;font-weight:800;padding:1px 8px;border-radius:99px;
+  background:#e2e8f0;color:#334155;
+}
+.tabs button.active .pill{background:var(--blue);color:#fff}
+
+.nav-foot{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.db-line{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);padding:0 4px}
+.dot{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;margin-left:5px}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.header{
+  background:var(--card);
+  border-bottom:1px solid var(--line);
+  padding:14px 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  position:sticky;top:0;z-index:30;
+}
+.h-left{display:flex;align-items:center;gap:10px}
+.menu-toggle{
+  display:none;background:var(--soft);border:1px solid var(--line);
+  width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1rem;
+}
+.h-title{font-weight:800;font-size:1.05rem}
+.h-sub{font-size:.77rem;color:var(--muted)}
+
+.wrap{padding:22px;max-width:1240px;width:100%;margin:0 auto}
+.page{display:none}.page.active{display:block}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi-lbl{font-size:.79rem;color:var(--muted);font-weight:700}
+.kpi-val{font-size:1.6rem;font-weight:800;margin:3px 0}
+.kpi-sub{font-size:.75rem;color:var(--muted)}
+
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+.box-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.box-title{font-weight:800;font-size:.96rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+
+.bar{margin-bottom:11px}
+.bar-top{display:flex;justify-content:space-between;font-size:.83rem;font-weight:700;margin-bottom:4px}
+.bar-bg{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;background:var(--blue);border-radius:99px}
+
+.btn{
+  background:var(--card);border:1px solid var(--line);color:var(--text);
+  font-family:inherit;font-size:.82rem;font-weight:700;padding:8px 13px;
+  border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:var(--blue-hover)}
+.btn.soft{background:var(--blue-soft);border-color:transparent;color:var(--blue-hover)}
+.btn.del{background:var(--err-bg);border-color:transparent;color:var(--err-tx)}
+.btn.sm{padding:5px 10px;font-size:.76rem}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+input,select{
+  font-family:inherit;font-size:.84rem;color:var(--text);
+  background:var(--card);border:1px solid var(--line);
+  border-radius:8px;padding:8px 11px;outline:none;
+}
+input:focus,select:focus{border-color:var(--blue)}
+input.grow{flex:1;min-width:200px}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.84rem;text-align:right}
+th,td{padding:10px 13px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--soft);color:var(--muted);font-size:.79rem;font-weight:700}
+tr:last-child td{border-bottom:none}
+
+.tag{padding:2px 9px;border-radius:99px;font-size:.73rem;font-weight:700;display:inline-block}
+.tag.ok{background:var(--ok-bg);color:var(--ok-tx)}
+.tag.warn{background:var(--warn-bg);color:var(--warn-tx)}
+.tag.err{background:var(--err-bg);color:var(--err-tx)}
+
+.note-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+  background:var(--soft);margin-bottom:10px;
+}
+
+.paper{border:1px solid #cbd5e1;border-radius:10px;padding:20px;background:#fff}
+.paper-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.paper-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.paper-grid small{display:block;color:var(--muted);font-size:.75rem;font-weight:700}
+
+.overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.45);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:100;
+}
+.overlay.open{display:flex}
+.dialog{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:14px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;padding:20px;
+}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg{display:flex;flex-direction:column;gap:4px}.fg.full{grid-column:1/-1}
+.fg label{font-size:.79rem;font-weight:700;color:#334155}
+.d-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+
+.toast{
+  position:fixed;bottom:18px;left:18px;background:#0f172a;color:#fff;
+  padding:9px 15px;border-radius:8px;font-size:.82rem;font-weight:700;
+  opacity:0;transform:translateY(20px);transition:.2s;z-index:200;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+@media(max-width:860px){
+  .nav{position:fixed;right:0;transform:translateX(100%);transition:.22s}
+  .nav.open{transform:translateX(0)}
+  .menu-toggle{display:inline-grid;place-items:center}
+  .fgrid,.paper-grid{grid-template-columns:1fr}
+  .wrap{padding:14px}
+}
+@media print{
+  .nav,.header,.no-print,.overlay,.toast{display:none!important}
+  .box{border:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="nav" id="nav">
+    <div>
+      <div class="logo">
+        <div class="logo-box">س</div>
+        <div>
+          <div class="logo-title">السجل المدني</div>
+          <div class="logo-sub">إدارة المواطنين والأسر</div>
+        </div>
+      </div>
+
+      <ul class="tabs">
+        <li><button class="active" data-tab="home"><span>نظرة عامة</span></button></li>
+        <li><button data-tab="list"><span>السجلات</span><span class="pill" id="cnt-all">0</span></button></li>
+        <li><button data-tab="check"><span>مراجعة البيانات</span><span class="pill" id="cnt-err">0</span></button></li>
+        <li><button data-tab="docs"><span>الوثائق</span></button></li>
+        <li><button data-tab="db"><span>قاعدة البيانات</span></button></li>
+      </ul>
+    </div>
+
+    <div class="nav-foot">
+      <div class="db-line">
+        <span><span class="dot"></span><span id="db-lbl">تخزين محلي</span></span>
+        <span id="db-num">0 سجل</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn sm" style="flex:1" id="btn-json">تصدير</button>
+        <button class="btn sm" style="flex:1" id="btn-demo">تجريبي</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="header">
+      <div class="h-left">
+        <button class="menu-toggle" id="btn-burger">☰</button>
+        <div>
+          <div class="h-title" id="head-title">نظرة عامة</div>
+          <div class="h-sub" id="head-sub">ملخص السجلات والأسر وحالة البيانات</div>
+        </div>
+      </div>
+      <button class="btn pri" id="btn-new">+ إضافة سجل</button>
+    </header>
+
+    <main class="wrap">
+      <section class="page active" id="pg-home">
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-lbl">إجمالي السجلات</div><div class="kpi-val" id="k-tot">0</div><div class="kpi-sub" id="k-act">0 نشط</div></div>
+          <div class="kpi"><div class="kpi-lbl">عدد الأسر</div><div class="kpi-val" id="k-fam">0</div><div class="kpi-sub">متوسط الأسرة: <span id="k-avg">0</span></div></div>
+          <div class="kpi"><div class="kpi-lbl">جودة البيانات</div><div class="kpi-val" id="k-qual">100%</div><div class="kpi-sub">فحص تلقائي للسجلات</div></div>
+          <div class="kpi"><div class="kpi-lbl">ملاحظات للمراجعة</div><div class="kpi-val" id="k-err">0</div><div class="kpi-sub">تحتاج تحقق</div></div>
+        </div>
+
+        <div class="cols">
+          <div class="box"><div class="box-head"><span class="box-title">التوزيع حسب المحافظة</span></div><div id="bars-city"></div></div>
+          <div class="box"><div class="box-head"><span class="box-title">التوزيع حسب الحالة</span></div><div id="bars-stat"></div></div>
+        </div>
+
+        <div class="box">
+          <div class="box-head">
+            <span class="box-title">أحدث السجلات</span>
+            <button class="btn sm" id="btn-go-list">عرض الكل</button>
+          </div>
+          <div class="tbl">
+            <table>
+              <thead><tr><th>رقم الهوية</th><th>الاسم الكامل</th><th>رقم الأسرة</th><th>المحافظة</th><th>الحالة</th></tr></thead>
+              <tbody id="tb-recent"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="pg-list">
+        <div class="box">
+          <div class="box-head">
+            <span class="box-title">قائمة المواطنين والأسر</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn soft sm" id="btn-go-check">فحص البيانات</button>
+              <button class="btn pri sm" id="btn-new-2">+ إضافة سجل</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <input type="text" class="grow" id="inp-q" placeholder="بحث بالاسم، الهوية، رقم الأسرة، أو العنوان...">
+            <select id="sel-city">
+              <option value="">كل المحافظات</option>
+              <option>غزة</option><option>رفح</option><option>الوسطى</option><option>خانيونس</option>
+            </select>
+            <select id="sel-stat">
+              <option value="">كل الحالات</option>
+              <option>نشط</option><option>قيد المراجعة</option><option>تنبيه بيانات</option>
+            </select>
+          </div>
+          <div class="tbl">
+            <table>
+              <thead>
+                <tr><th>الهوية</th><th>الاسم الكامل</th><th>الميلاد</th><th>الاجتماعية</th><th>الأسرة</th><th>العنوان</th><th>الحالة</th><th>إجراءات</th></tr>
+              </thead>
+              <tbody id="tb-all"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="pg-check">
+        <div class="box">
+          <div class="box-head">
+            <span class="box-title">مراجعة وتصحيح البيانات</span>
+            <button class="btn pri sm" id="btn-recheck">إعادة الفحص</button>
+          </div>
+          <div id="box-notes"></div>
+        </div>
+      </section>
+
+      <section class="page" id="pg-docs">
+        <div class="cols">
+          <div class="box no-print">
+            <div class="box-head"><span class="box-title">بيانات الوثيقة</span></div>
+            <div class="fgrid">
+              <div class="fg full"><label>المواطن</label><select id="d-who"></select></div>
+              <div class="fg"><label>نوع الوثيقة</label><select id="d-type"><option>شهادة قيد فردي</option><option>بيان قيد أسرة</option><option>إفادة بيانات هوية</option></select></div>
+              <div class="fg"><label>جهة الإصدار</label><input type="text" id="d-off" value="مكتب السجل المدني"></div>
+              <div class="fg full"><label>الغرض</label><input type="text" id="d-pur" value="متابعة المعاملات الإدارية"></div>
+            </div>
+            <div style="margin-top:14px"><button class="btn pri" id="btn-print">طباعة / حفظ PDF</button></div>
+          </div>
+
+          <div class="box">
+            <div class="paper">
+              <div class="paper-top">
+                <div><strong>منظومة السجل المدني</strong><div id="v-off" style="font-size:.77rem;color:var(--muted)">مكتب السجل المدني</div></div>
+                <span class="tag" id="v-type">شهادة قيد فردي</span>
+              </div>
+              <div class="paper-grid">
+                <div><small>الاسم الكامل</small><strong id="v-name">-</strong></div>
+                <div><small>رقم الهوية</small><strong id="v-nid">-</strong></div>
+                <div><small>تاريخ الميلاد</small><strong id="v-dob">-</strong></div>
+                <div><small>الحالة الاجتماعية</small><strong id="v-mar">-</strong></div>
+                <div><small>رقم الأسرة</small><strong id="v-fam">-</strong></div>
+                <div><small>العنوان</small><strong id="v-adr">-</strong></div>
+              </div>
+              <div style="font-size:.81rem;color:#334155;border-top:1px solid var(--line);padding-top:10px">
+                الغرض: <span id="v-pur">متابعة المعاملات الإدارية</span> • التاريخ: <strong id="v-dt"></strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="pg-db">
+        <div class="box">
+          <div class="box-head">
+            <div>
+              <div class="box-title">إعدادات قاعدة البيانات (Supabase)</div>
+              <div class="h-sub">يعمل التطبيق محلياً تلقائياً، ويمكن ربطه بـ Supabase للمزامنة بين الأجهزة</div>
+            </div>
+            <span class="tag" id="sb-tag">محلي</span>
+          </div>
+          <div class="fgrid">
+            <div class="fg"><label>Project URL</label><input type="text" id="cfg-url" placeholder="https://xxxx.supabase.co"></div>
+            <div class="fg"><label>Anon Public Key</label><input type="password" id="cfg-key" placeholder="eyJhbGciOi..."></div>
+            <div class="fg"><label>اسم الجدول</label><input type="text" id="cfg-tbl" value="citizens"></div>
+            <div class="fg"><label>وضع التشغيل</label><select id="cfg-on"><option value="0">تخزين محلي فقط</option><option value="1">مزامنة مع Supabase</option></select></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+            <button class="btn pri" id="btn-cfg-save">حفظ الإعدادات</button>
+            <button class="btn soft" id="btn-cfg-pull">سحب من Supabase</button>
+            <button class="btn" id="btn-cfg-push">رفع إلى Supabase</button>
+          </div>
+          <div style="margin-top:16px;padding:12px;background:var(--soft);border-radius:10px;font-size:.79rem;color:var(--muted)">
+            <strong style="color:var(--text)">كود إنشاء الجدول في Supabase SQL Editor:</strong>
+            <pre style="margin-top:6px;white-space:pre-wrap;direction:ltr;text-align:left;font-family:monospace;font-size:.75rem;color:#334155">create table if not exists citizens (
+  id bigint generated by default as identity primary key,
+  nid text not null,
+  name text not null,
+  dob text not null,
+  mar text not null,
+  fam text not null,
+  fsz int default 1,
+  city text not null,
+  adr text not null,
+  stat text default 'نشط',
+  created_at timestamptz default now()
+);</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="modal">
+  <div class="dialog">
+    <div class="box-head">
+      <span class="box-title" id="dlg-title">إضافة سجل</span>
+      <button class="btn sm" id="btn-x">✕</button>
+    </div>
+    <form id="frm">
+      <input type="hidden" id="idx" value="-1">
+      <div class="fgrid">
+        <div class="fg"><label>رقم الهوية</label><input type="text" id="in-nid" required></div>
+        <div class="fg"><label>الاسم الكامل</label><input type="text" id="in-name" required></div>
+        <div class="fg"><label>تاريخ الميلاد</label><input type="date" id="in-dob" required></div>
+        <div class="fg"><label>الحالة الاجتماعية</label><select id="in-mar"><option>أعزب / عزباء</option><option>متزوج / متزوجة</option><option>مطلق / مطلقة</option></select></div>
+        <div class="fg"><label>رقم الأسرة</label><input type="text" id="in-fam" required></div>
+        <div class="fg"><label>عدد الأفراد</label><input type="number" id="in-fsz" min="1" max="40" value="4" required></div>
+        <div class="fg"><label>المحافظة</label><select id="in-city"><option>غزة</option><option>رفح</option><option>الوسطى</option><option>خانيونس</option></select></div>
+        <div class="fg"><label>حالة القيد</label><select id="in-stat"><option>نشط</option><option>قيد المراجعة</option><option>تنبيه بيانات</option></select></div>
+        <div class="fg full"><label>العنوان</label><input type="text" id="in-adr" required></div>
+      </div>
+      <div class="d-foot">
+        <button type="button" class="btn" id="btn-no">إلغاء</button>
+        <button type="submit" class="btn pri">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const K_DATA = "civil_clean_data_v1";
+const K_CFG  = "civil_clean_cfg_v1";
+
+const SEED = [
+  {nid:"904182735",name:"إبراهيم خليل حسن منصور",dob:"1998-04-12",mar:"متزوج / متزوجة",fam:"FAM-204",fsz:5,city:"غزة",adr:"حي النصر",stat:"نشط"},
+  {nid:"908451290",name:"ديما سامي عمر الشوا",dob:"2002-09-21",mar:"أعزب / عزباء",fam:"FAM-204",fsz:5,city:"غزة",adr:"حي النصر",stat:"نشط"},
+  {nid:"912004817",name:"طارق نبيل محمد أبو سمرة",dob:"1985-01-30",mar:"متزوج / متزوجة",fam:"FAM-311",fsz:6,city:"رفح",adr:"حي الجنينة",stat:"نشط"},
+  {nid:"91577234",name:"سلمى عادل يوسف بركات",dob:"2019-06-15",mar:"متزوج / متزوجة",fam:"FAM-402",fsz:3,city:"الوسطى",adr:"الزوايدة",stat:"تنبيه بيانات"},
+  {nid:"919338012",name:"مروان حسام سعيد النجار",dob:"1992-11-08",mar:"أعزب / عزباء",fam:"FAM-518",fsz:4,city:"خانيونس",adr:"البلد",stat:"قيد المراجعة"}
+];
+
+let rows = [];
+let notes = [];
+let cfg = {url:"", key:"", tbl:"citizens", on:false};
+
+function msg(t){
+  const el = document.getElementById("toast");
+  el.textContent = t;
+  el.classList.add("show");
+  clearTimeout(window._tm);
+  window._tm = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function loadCfg(){
+  try{
+    const s = localStorage.getItem(K_CFG);
+    if(s) cfg = Object.assign(cfg, JSON.parse(s));
+  }catch(e){}
+  document.getElementById("cfg-url").value = cfg.url || "";
+  document.getElementById("cfg-key").value = cfg.key || "";
+  document.getElementById("cfg-tbl").value = cfg.tbl || "citizens";
+  document.getElementById("cfg-on").value = cfg.on ? "1" : "0";
+  syncBadge();
+}
+
+function syncBadge(){
+  const ok = Boolean(cfg.on && cfg.url && cfg.key);
+  document.getElementById("sb-tag").textContent = ok ? "مربوط بـ Supabase" : "محلي";
+  document.getElementById("sb-tag").className = ok ? "tag ok" : "tag";
+  document.getElementById("db-lbl").textContent = ok ? "Supabase + محلي" : "تخزين محلي";
+}
+
+function saveRows(){
+  try{localStorage.setItem(K_DATA, JSON.stringify(rows));}catch(e){}
+}
+
+function loadRows(){
+  try{
+    const s = localStorage.getItem(K_DATA);
+    if(s){
+      const p = JSON.parse(s);
+      if(Array.isArray(p) && p.length){rows = p; return;}
+    }
+  }catch(e){}
+  rows = SEED.map(x => Object.assign({}, x));
+  saveRows();
+}
+
+function headers(){
+  return {
+    "apikey": cfg.key,
+    "Authorization": "Bearer " + cfg.key,
+    "Content-Type": "application/json",
+    "Prefer": "return=representation"
+  };
+}
+
+async function pullSb(){
+  if(!cfg.url || !cfg.key){msg("أدخل بيانات Supabase أولاً"); return;}
+  try{
+    const u = cfg.url.replace(/\/+$/,"") + "/rest/v1/" + encodeURIComponent(cfg.tbl) + "?select=*";
+    const r = await fetch(u, {headers: headers()});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const data = await r.json();
+    if(Array.isArray(data)){
+      rows = data.map(x => ({
+        nid:x.nid||"", name:x.name||"", dob:x.dob||"", mar:x.mar||"أعزب / عزباء",
+        fam:x.fam||"", fsz:Number(x.fsz)||1, city:x.city||"غزة", adr:x.adr||"", stat:x.stat||"نشط"
+      }));
+      saveRows(); refresh(); msg("تم سحب " + rows.length + " سجل");
+    }
+  }catch(e){msg("فشل السحب: " + e.message);}
+}
+
+async function pushSb(){
+  if(!cfg.url || !cfg.key){msg("أدخل بيانات Supabase أولاً"); return;}
+  try{
+    const u = cfg.url.replace(/\/+$/,"") + "/rest/v1/" + encodeURIComponent(cfg.tbl);
+    const r = await fetch(u, {method:"POST", headers:headers(), body:JSON.stringify(rows)});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    msg("تم رفع السجلات بنجاح");
+  }catch(e){msg("فشل الرفع: " + e.message);}
+}
+
+function age(dob){
+  if(!dob) return null;
+  const d = new Date(dob);
+  if(isNaN(d.getTime())) return null;
+  const n = new Date();
+  let a = n.getFullYear() - d.getFullYear();
+  if(n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--;
+  return a;
+}
+
+function checkData(){
+  notes = [];
+  rows.forEach((r, i) => {
+    const dig = String(r.nid || "").replace(/\D/g, "");
+    const ag = age(r.dob);
+    if(dig.length !== 9){
+      notes.push({
+        t:"هوية غير مكتملة: " + r.name,
+        d:"الرقم (" + (r.nid || "فارغ") + ") ليس 9 أرقام",
+        b:"إكمال الهوية",
+        fn:() => {rows[i].nid = (dig + "900000000").slice(0,9); rows[i].stat = "نشط";}
+      });
+    }
+    if(ag !== null && ag < 16 && r.mar !== "أعزب / عزباء"){
+      notes.push({
+        t:"تعارض العمر والحالة: " + r.name,
+        d:"العمر " + ag + " سنة والحالة (" + r.mar + ")",
+        b:"ضبط الحالة",
+        fn:() => {rows[i].mar = "أعزب / عزباء"; rows[i].stat = "نشط";}
+      });
+    }
+    if(r.stat === "تنبيه بيانات" && !notes.some(x => x.t.includes(r.name))){
+      notes.push({
+        t:"سجل يحتاج اعتماد: " + r.name,
+        d:"حالة القيد الحالية: تنبيه بيانات",
+        b:"اعتماد كـ نشط",
+        fn:() => {rows[i].stat = "نشط";}
+      });
+    }
+  });
+}
+
+function tag(s){
+  if(s === "نشط") return '<span class="tag ok">نشط</span>';
+  if(s === "تنبيه بيانات") return '<span class="tag err">تنبيه بيانات</span>';
+  return '<span class="tag warn">قيد المراجعة</span>';
+}
+
+function drawHome(){
+  checkData();
+  const tot = rows.length;
+  const act = rows.filter(x => x.stat === "نشط").length;
+  const fams = new Set(rows.map(x => x.fam).filter(Boolean));
+  const avg = fams.size ? (tot / fams.size).toFixed(1) : "0.0";
+  const qual = Math.max(50, 100 - notes.length * 10);
+
+  document.getElementById("k-tot").textContent = tot;
+  document.getElementById("k-act").textContent = act + " نشط";
+  document.getElementById("k-fam").textContent = fams.size;
+  document.getElementById("k-avg").textContent = avg;
+  document.getElementById("k-qual").textContent = qual + "%";
+  document.getElementById("k-err").textContent = notes.length;
+
+  document.getElementById("cnt-all").textContent = tot;
+  document.getElementById("cnt-err").textContent = notes.length;
+  document.getElementById("db-num").textContent = tot + " سجل";
+
+  const cMap = {};
+  rows.forEach(x => {cMap[x.city] = (cMap[x.city] || 0) + 1;});
+  document.getElementById("bars-city").innerHTML = Object.entries(cMap).map(([k,v]) => {
+    const p = tot ? Math.round(v / tot * 100) : 0;
+    return '<div class="bar"><div class="bar-top"><span>' + k + '</span><span>' + v + ' (' + p + '%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:' + p + '%"></div></div></div>';
+  }).join("");
+
+  const sMap = {};
+  rows.forEach(x => {sMap[x.stat] = (sMap[x.stat] || 0) + 1;});
+  document.getElementById("bars-stat").innerHTML = Object.entries(sMap).map(([k,v]) => {
+    const p = tot ? Math.round(v / tot * 100) : 0;
+    return '<div class="bar"><div class="bar-top"><span>' + k + '</span><span>' + v + ' (' + p + '%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:' + p + '%"></div></div></div>';
+  }).join("");
+
+  document.getElementById("tb-recent").innerHTML = rows.slice(0,5).map(x =>
+    '<tr><td><strong>' + x.nid + '</strong></td><td>' + x.name + '</td><td>' + x.fam + '</td><td>' + x.city + '</td><td>' + tag(x.stat) + '</td></tr>'
+  ).join("");
+}
+
+function drawList(){
+  const q = document.getElementById("inp-q").value.trim().toLowerCase();
+  const fc = document.getElementById("sel-city").value;
+  const fs = document.getElementById("sel-stat").value;
+
+  const list = rows.map((r,i) => ({r,i})).filter(({r}) => {
+    if(fc && r.city !== fc) return false;
+    if(fs && r.stat !== fs) return false;
+    if(q && !(r.name + " " + r.nid + " " + r.fam + " " + r.adr).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById("tb-all").innerHTML = list.length ? list.map(({r,i}) =>
+    '<tr><td><strong>' + r.nid + '</strong></td><td>' + r.name + '</td><td>' + r.dob + '</td><td>' + r.mar + '</td><td>' + r.fam + ' (' + (r.fsz||1) + ')</td><td>' + r.city + ' - ' + r.adr + '</td><td>' + tag(r.stat) + '</td><td><button class="btn sm" onclick="editRow(' + i + ')">تعديل</button> <button class="btn sm del" onclick="delRow(' + i + ')">حذف</button></td></tr>'
+  ).join("") : '<tr><td colspan="8" style="text-align:center;color:var(--muted)">لا توجد نتائج</td></tr>';
+}
+
+function drawCheck(){
+  checkData();
+  const el = document.getElementById("box-notes");
+  if(!notes.length){
+    el.innerHTML = '<div style="padding:12px;color:var(--ok-tx);font-weight:700">✓ جميع السجلات سليمة ومتناسقة.</div>';
+    return;
+  }
+  el.innerHTML = notes.map((n,k) =>
+    '<div class="note-row"><div><div style="font-weight:700">' + n.t + '</div><div style="font-size:.78rem;color:var(--muted)">' + n.d + '</div></div><button class="btn soft sm" onclick="fixNote(' + k + ')">' + n.b + '</button></div>'
+  ).join("");
+}
+
+function fixNote(k){
+  if(notes[k]){notes[k].fn(); saveRows(); refresh(); msg("تم التصحيح");}
+}
+
+function delRow(i){
+  rows.splice(i,1); saveRows(); refresh(); msg("تم حذف السجل");
+}
+
+function openDlg(i){
+  document.getElementById("idx").value = String(i);
+  if(i >= 0 && rows[i]){
+    const r = rows[i];
+    document.getElementById("dlg-title").textContent = "تعديل سجل";
+    document.getElementById("in-nid").value = r.nid;
+    document.getElementById("in-name").value = r.name;
+    document.getElementById("in-dob").value = r.dob;
+    document.getElementById("in-mar").value = r.mar;
+    document.getElementById("in-fam").value = r.fam;
+    document.getElementById("in-fsz").value = r.fsz || 1;
+    document.getElementById("in-city").value = r.city;
+    document.getElementById("in-stat").value = r.stat;
+    document.getElementById("in-adr").value = r.adr;
+  } else {
+    document.getElementById("dlg-title").textContent = "إضافة سجل جديد";
+    document.getElementById("frm").reset();
+    document.getElementById("in-fsz").value = "4";
+  }
+  document.getElementById("modal").classList.add("open");
+}
+
+function editRow(i){openDlg(i);}
+function closeDlg(){document.getElementById("modal").classList.remove("open");}
+
+document.getElementById("frm").addEventListener("submit", e => {
+  e.preventDefault();
+  const i = parseInt(document.getElementById("idx").value, 10);
+  const item = {
+    nid:document.getElementById("in-nid").value.trim(),
+    name:document.getElementById("in-name").value.trim(),
+    dob:document.getElementById("in-dob").value,
+    mar:document.getElementById("in-mar").value,
+    fam:document.getElementById("in-fam").value.trim().toUpperCase(),
+    fsz:parseInt(document.getElementById("in-fsz").value, 10) || 1,
+    city:document.getElementById("in-city").value,
+    stat:document.getElementById("in-stat").value,
+    adr:document.getElementById("in-adr").value.trim()
+  };
+  if(i >= 0 && rows[i]) rows[i] = item; else rows.unshift(item);
+  saveRows(); closeDlg(); refresh(); msg("تم حفظ السجل");
+});
+
+function fillDocs(){
+  const s = document.getElementById("d-who");
+  const v = s.value;
+  s.innerHTML = rows.map((r,i) => '<option value="' + i + '">' + r.name + ' (' + r.nid + ')</option>').join("");
+  if(v && rows[v]) s.value = v;
+  drawDoc();
+}
+
+function drawDoc(){
+  const i = parseInt(document.getElementById("d-who").value || "0", 10);
+  const r = rows[i] || rows[0];
+  document.getElementById("v-type").textContent = document.getElementById("d-type").value;
+  document.getElementById("v-off").textContent = document.getElementById("d-off").value;
+  document.getElementById("v-pur").textContent = document.getElementById("d-pur").value;
+  document.getElementById("v-dt").textContent = new Date().toISOString().slice(0,10);
+  if(r){
+    document.getElementById("v-name").textContent = r.name;
+    document.getElementById("v-nid").textContent = r.nid;
+    document.getElementById("v-dob").textContent = r.dob;
+    document.getElementById("v-mar").textContent = r.mar;
+    document.getElementById("v-fam").textContent = r.fam + " (" + (r.fsz||1) + ")";
+    document.getElementById("v-adr").textContent = r.city + " - " + r.adr;
+  }
+}
+
+const TITLES = {
+  home:["نظرة عامة","ملخص السجلات والأسر وحالة البيانات"],
+  list:["السجلات","إدارة بيانات المواطنين والأسر"],
+  check:["مراجعة البيانات","فحص اكتمال وتناسق السجلات"],
+  docs:["الوثائق","توليد وطباعة الإفادات الرسمية"],
+  db:["قاعدة البيانات","التخزين المحلي والمزامنة مع Supabase"]
+};
+
+function go(tab){
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "pg-" + tab));
+  if(TITLES[tab]){
+    document.getElementById("head-title").textContent = TITLES[tab][0];
+    document.getElementById("head-sub").textContent = TITLES[tab][1];
+  }
+  document.getElementById("nav").classList.remove("open");
+}
+
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => go(b.dataset.tab)));
+document.getElementById("btn-go-list").addEventListener("click", () => go("list"));
+document.getElementById("btn-go-check").addEventListener("click", () => {go("check"); drawCheck();});
+document.getElementById("btn-burger").addEventListener("click", () => document.getElementById("nav").classList.toggle("open"));
+document.getElementById("btn-new").addEventListener("click", () => openDlg(-1));
+document.getElementById("btn-new-2").addEventListener("click", () => openDlg(-1));
+document.getElementById("btn-x").addEventListener("click", closeDlg);
+document.getElementById("btn-no").addEventListener("click", closeDlg);
+document.getElementById("btn-recheck").addEventListener("click", () => {drawCheck(); msg("تم تحديث الفحص");});
+document.getElementById("inp-q").addEventListener("input", drawList);
+document.getElementById("sel-city").addEventListener("change", drawList);
+document.getElementById("sel-stat").addEventListener("change", drawList);
+["d-who","d-type","d-off","d-pur"].forEach(id => document.getElementById(id).addEventListener("change", drawDoc));
+document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+document.getElementById("btn-cfg-save").addEventListener("click", () => {
+  cfg = {
+    url:document.getElementById("cfg-url").value.trim(),
+    key:document.getElementById("cfg-key").value.trim(),
+    tbl:document.getElementById("cfg-tbl").value.trim() || "citizens",
+    on:document.getElementById("cfg-on").value === "1"
+  };
+  try{localStorage.setItem(K_CFG, JSON.stringify(cfg));}catch(e){}
+  syncBadge(); msg("تم حفظ الإعدادات");
+});
+document.getElementById("btn-cfg-pull").addEventListener("click", pullSb);
+document.getElementById("btn-cfg-push").addEventListener("click", pushSb);
+
+document.getElementById("btn-json").addEventListener("click", () => {
+  const b = new Blob([JSON.stringify(rows, null, 2)], {type:"application/json"});
+  const u = URL.createObjectURL(b);
+  const a = document.createElement("a"); a.href = u; a.download = "citizens.json"; a.click();
+  URL.revokeObjectURL(u);
+});
+
+document.getElementById("btn-demo").addEventListener("click", () => {
+  rows = SEED.map(x => Object.assign({}, x));
+  saveRows(); refresh(); msg("تم تحميل البيانات التجريبية");
+});
+
+function refresh(){
+  drawHome(); drawList(); drawCheck(); fillDocs();
+}
+
+loadCfg();
+loadRows();
+refresh();
+if(cfg.on && cfg.url && cfg.key) pullSb();
+</script>
+</body>
+</html>
