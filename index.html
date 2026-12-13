@@ -1,771 +1,2157 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>السجل المدني — إدارة المواطنين والأسر</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#f4f7fb;
-  --card:#ffffff;
-  --soft:#f8fafc;
-  --line:#e2e8f0;
-  --text:#0f172a;
-  --muted:#64748b;
-  --blue:#0284c7;
-  --blue-hover:#0369a1;
-  --blue-soft:#e0f2fe;
-  --ok-bg:#dcfce7;
-  --ok-tx:#15803d;
-  --warn-bg:#fef3c7;
-  --warn-tx:#b45309;
-  --err-bg:#fee2e2;
-  --err-tx:#b91c1c;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-  font-family:'Cairo',sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  line-height:1.6;
-}
-.shell{display:flex;min-height:100vh}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مقرراتي الدراسية - جامعة الأقصى</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f4f5f7;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8f9fa;
+      --border-light: #dee2e6;
+      --border-soft: #e9ecef;
+      --text-main: #212529;
+      --text-muted: #6c757d;
+      --accent-teal: #0f766e;
+      --accent-teal-hover: #115e59;
+      --accent-teal-soft: #e6f4f1;
+      --accent-blue: #0b63ce;
+      --badge-current: #1d70b8;
+      --warn-bg: #fff8e6;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+      --success-text: #065f46;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+    }
 
-.nav{
-  width:240px;
-  background:var(--card);
-  border-left:1px solid var(--line);
-  padding:20px 14px;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  position:sticky;
-  top:0;
-  height:100vh;
-  z-index:40;
-}
-.logo{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:4px 8px 16px;
-  border-bottom:1px solid var(--line);
-  margin-bottom:14px;
-}
-.logo-box{
-  width:36px;height:36px;border-radius:10px;
-  background:var(--blue);color:#fff;
-  display:grid;place-items:center;
-  font-weight:800;font-size:1.05rem;
-}
-.logo-title{font-weight:800;font-size:.96rem}
-.logo-sub{font-size:.73rem;color:var(--muted)}
+    * {
+      box-sizing: border-box;
+    }
 
-.tabs{list-style:none;display:flex;flex-direction:column;gap:4px}
-.tabs button{
-  width:100%;background:none;border:none;
-  font-family:inherit;font-size:.88rem;font-weight:700;
-  color:var(--muted);padding:10px 12px;border-radius:9px;
-  cursor:pointer;display:flex;align-items:center;justify-content:space-between;
-  text-align:right;
-}
-.tabs button:hover{background:var(--soft);color:var(--text)}
-.tabs button.active{background:var(--blue-soft);color:var(--blue-hover)}
-.pill{
-  font-size:.73rem;font-weight:800;padding:1px 8px;border-radius:99px;
-  background:#e2e8f0;color:#334155;
-}
-.tabs button.active .pill{background:var(--blue);color:#fff}
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      font-size: 15px;
+    }
 
-.nav-foot{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px}
-.db-line{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);padding:0 4px}
-.dot{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;margin-left:5px}
+    /* Top Navbar matching mobile Moodle screenshot */
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
 
-.main{flex:1;min-width:0;display:flex;flex-direction:column}
-.header{
-  background:var(--card);
-  border-bottom:1px solid var(--line);
-  padding:14px 22px;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  position:sticky;top:0;z-index:30;
-}
-.h-left{display:flex;align-items:center;gap:10px}
-.menu-toggle{
-  display:none;background:var(--soft);border:1px solid var(--line);
-  width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1rem;
-}
-.h-title{font-weight:800;font-size:1.05rem}
-.h-sub{font-size:.77rem;color:var(--muted)}
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-.wrap{padding:22px;max-width:1240px;width:100%;margin:0 auto}
-.page{display:none}.page.active{display:block}
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
 
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.kpi-lbl{font-size:.79rem;color:var(--muted);font-weight:700}
-.kpi-val{font-size:1.6rem;font-weight:800;margin:3px 0}
-.kpi-sub{font-size:.75rem;color:var(--muted)}
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
 
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
-.box-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.box-title{font-weight:800;font-size:.96rem}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
 
-.bar{margin-bottom:11px}
-.bar-top{display:flex;justify-content:space-between;font-size:.83rem;font-weight:700;margin-bottom:4px}
-.bar-bg{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden}
-.bar-fill{height:100%;background:var(--blue);border-radius:99px}
+    .nav-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--accent-teal);
+    }
 
-.btn{
-  background:var(--card);border:1px solid var(--line);color:var(--text);
-  font-family:inherit;font-size:.82rem;font-weight:700;padding:8px 13px;
-  border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
-}
-.btn:hover{background:var(--soft)}
-.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
-.btn.pri:hover{background:var(--blue-hover)}
-.btn.soft{background:var(--blue-soft);border-color:transparent;color:var(--blue-hover)}
-.btn.del{background:var(--err-bg);border-color:transparent;color:var(--err-tx)}
-.btn.sm{padding:5px 10px;font-size:.76rem}
+    .nav-btn.active {
+      color: var(--accent-teal);
+      background: var(--accent-teal-soft);
+    }
 
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-input,select{
-  font-family:inherit;font-size:.84rem;color:var(--text);
-  background:var(--card);border:1px solid var(--line);
-  border-radius:8px;padding:8px 11px;outline:none;
-}
-input:focus,select:focus{border-color:var(--blue)}
-input.grow{flex:1;min-width:200px}
+    .uni-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
 
-.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-table{width:100%;border-collapse:collapse;font-size:.84rem;text-align:right}
-th,td{padding:10px 13px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{background:var(--soft);color:var(--muted);font-size:.79rem;font-weight:700}
-tr:last-child td{border-bottom:none}
+    .uni-logo-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.15;
+    }
 
-.tag{padding:2px 9px;border-radius:99px;font-size:.73rem;font-weight:700;display:inline-block}
-.tag.ok{background:var(--ok-bg);color:var(--ok-tx)}
-.tag.warn{background:var(--warn-bg);color:var(--warn-tx)}
-.tag.err{background:var(--err-bg);color:var(--err-tx)}
+    .uni-logo-ar {
+      font-size: 12px;
+      font-weight: 800;
+      color: #14532d;
+    }
 
-.note-row{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  padding:12px 14px;border:1px solid var(--line);border-radius:10px;
-  background:var(--soft);margin-bottom:10px;
-}
+    .uni-logo-en {
+      font-size: 9px;
+      font-weight: 700;
+      color: #374151;
+      letter-spacing: 0.4px;
+    }
 
-.paper{border:1px solid #cbd5e1;border-radius:10px;padding:20px;background:#fff}
-.paper-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
-.paper-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-.paper-grid small{display:block;color:var(--muted);font-size:.75rem;font-weight:700}
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-.overlay{
-  position:fixed;inset:0;background:rgba(15,23,42,.45);
-  display:none;align-items:center;justify-content:center;padding:16px;z-index:100;
-}
-.overlay.open{display:flex}
-.dialog{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:14px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;padding:20px;
-}
-.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.fg{display:flex;flex-direction:column;gap:4px}.fg.full{grid-column:1/-1}
-.fg label{font-size:.79rem;font-weight:700;color:#334155}
-.d-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+    .net-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-light);
+      cursor: pointer;
+      background: #ffffff;
+      font-family: inherit;
+    }
 
-.toast{
-  position:fixed;bottom:18px;left:18px;background:#0f172a;color:#fff;
-  padding:9px 15px;border-radius:8px;font-size:.82rem;font-weight:700;
-  opacity:0;transform:translateY(20px);transition:.2s;z-index:200;pointer-events:none;
-}
-.toast.show{opacity:1;transform:translateY(0)}
+    .net-pill.online {
+      background: var(--success-bg);
+      border-color: #a7f3d0;
+      color: var(--success-text);
+    }
 
-@media(max-width:860px){
-  .nav{position:fixed;right:0;transform:translateX(100%);transition:.22s}
-  .nav.open{transform:translateX(0)}
-  .menu-toggle{display:inline-grid;place-items:center}
-  .fgrid,.paper-grid{grid-template-columns:1fr}
-  .wrap{padding:14px}
-}
-@media print{
-  .nav,.header,.no-print,.overlay,.toast{display:none!important}
-  .box{border:none;padding:0}
-}
-</style>
+    .net-pill.offline {
+      background: var(--warn-bg);
+      border-color: #fcd34d;
+      color: var(--warn-text);
+    }
+
+    .net-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .sync-btn {
+      background: var(--accent-teal);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sync-btn:hover {
+      background: var(--accent-teal-hover);
+    }
+
+    .badge-count {
+      background: #ef4444;
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .user-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #d1d5db;
+      cursor: pointer;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 980px;
+      margin: 16px auto 48px;
+      padding: 0 14px;
+    }
+
+    .page-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 18px 18px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .page-title {
+      margin: 0 0 4px;
+      font-size: 21px;
+      font-weight: 800;
+      color: #1f2937;
+    }
+
+    .greeting {
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .section-heading {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    /* Moodle Filter / Search / Sort Toolbar */
+    .moodle-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .m-select,
+    .m-input,
+    .m-textarea {
+      font-family: inherit;
+      font-size: 13px;
+      border: 1px solid #ced4da;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 6px 10px;
+      outline: none;
+    }
+
+    .m-select:focus,
+    .m-input:focus,
+    .m-textarea:focus {
+      border-color: var(--accent-teal);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.12);
+    }
+
+    .m-input.search-grow {
+      flex: 1 1 180px;
+      min-width: 150px;
+    }
+
+    /* Courses List matching mobile screenshot */
+    .course-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .course-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 6px;
+      border-bottom: 1px solid var(--border-soft);
+      transition: background 0.12s ease;
+    }
+
+    .course-row:first-child {
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .course-row:hover {
+      background: #fafafa;
+    }
+
+    .course-row-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .course-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .course-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .course-link {
+      color: var(--accent-teal);
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      line-height: 1.4;
+      text-align: right;
+    }
+
+    .course-link:hover {
+      text-decoration: underline;
+      color: var(--accent-teal-hover);
+    }
+
+    .course-term {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .course-mini-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 3px;
+    }
+
+    .mini-bar {
+      width: 90px;
+      height: 5px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      background: var(--accent-teal);
+      transition: width 0.25s ease;
+    }
+
+    .mini-pct {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4b5563;
+    }
+
+    .course-row-actions {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .dots-btn {
+      background: transparent;
+      border: none;
+      color: #6b7280;
+      font-size: 18px;
+      line-height: 1;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .dots-btn:hover {
+      background: var(--bg-subtle);
+      color: #111827;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      left: 0;
+      top: 100%;
+      min-width: 170px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      z-index: 40;
+      display: none;
+      padding: 4px 0;
+    }
+
+    .dropdown-menu.open {
+      display: block;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 7px 12px;
+      text-align: right;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+      display: block;
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-subtle);
+      color: var(--accent-teal);
+    }
+
+    .list-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Course Detail View matching weekly screenshot */
+    .course-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .back-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: #1f2937;
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      background: #e9ecef;
+    }
+
+    .course-detail-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent-teal);
+    }
+
+    .weeks-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .week-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .week-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      background: #ffffff;
+    }
+
+    .week-header:hover {
+      background: #f9fafb;
+    }
+
+    .week-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .week-date {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .badge-current-week {
+      background: var(--badge-current);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .week-chevron {
+      color: #6b7280;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.2s ease;
+    }
+
+    .week-card.collapsed .week-chevron {
+      transform: rotate(90deg);
+    }
+
+    .week-body {
+      padding: 4px 16px 14px;
+      border-top: 1px solid #f1f3f5;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .week-card.collapsed .week-body {
+      display: none;
+    }
+
+    .cm-item {
+      padding: 10px 6px;
+      border-bottom: 1px solid #f1f3f5;
+    }
+
+    .cm-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .cm-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cm-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-teal);
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+    }
+
+    .cm-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .icon-doc {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .icon-forum {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .icon-url {
+      background: #f3e8ff;
+      color: #7e22ce;
+    }
+
+    .icon-assign {
+      background: #fce7f3;
+      color: #be185d;
+    }
+
+    .icon-quiz {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .cm-summary {
+      margin: 6px 30px 0 0;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .cm-url-text {
+      display: block;
+      margin: 4px 30px 0 0;
+      font-size: 11.5px;
+      color: var(--accent-blue);
+      word-break: break-all;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .due-text {
+      margin: 4px 30px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #be185d;
+    }
+
+    .spec-box {
+      margin: 8px 30px 0 0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #374151;
+    }
+
+    .spec-box h5 {
+      margin: 8px 0 4px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .spec-box h5:first-child {
+      margin-top: 0;
+    }
+
+    .spec-box ul,
+    .spec-box ol {
+      margin: 0;
+      padding-right: 18px;
+    }
+
+    .spec-box li {
+      margin-bottom: 3px;
+    }
+
+    /* Interactive Offline Activity & Quiz Panels */
+    .interactive-box {
+      margin: 10px 30px 0 0;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .btn-primary {
+      background: var(--accent-teal);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-teal-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #374151;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    .quiz-q {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-q-title {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .status-banner {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .status-pending {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #fcd34d;
+    }
+
+    .status-synced {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #a7f3d0;
+    }
+
+    /* Admin View */
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #111827;
+      margin-top: 2px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: #ffffff;
+    }
+
+    th,
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 800;
+      color: #374151;
+    }
+
+    .grade-input {
+      width: 64px;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-pending {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .pill-synced {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    /* Floating help & toast */
+    .help-fab {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      z-index: 90;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1f2937;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      z-index: 120;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .interactive-box,
+      .spec-box,
+      .cm-summary,
+      .cm-url-text,
+      .due-text {
+        margin-right: 0;
+      }
+      .course-thumb {
+        width: 50px;
+        height: 50px;
+      }
+    }
+  </style>
 </head>
 <body>
-<div class="shell">
-  <aside class="nav" id="nav">
-    <div>
-      <div class="logo">
-        <div class="logo-box">س</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="uni-logo" onclick="navigateTo('courses')" title="العودة إلى مقرراتي الدراسية">
+          <svg width="26" height="32" viewBox="0 0 28 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M14 2L25 7.5V17.5C25 24.8 20.3 30.2 14 32.5C7.7 30.2 3 24.8 3 17.5V7.5L14 2Z" fill="#15803d" stroke="#14532d" stroke-width="1.5"/>
+            <path d="M8 14L14 11L20 14L14 17L8 14Z" fill="#facc15"/>
+            <path d="M10.5 16V20.5C10.5 22 12 23 14 23C16 23 17.5 22 17.5 20.5V16" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <div class="uni-logo-text">
+            <span class="uni-logo-ar">جامعة الأقصى</span>
+            <span class="uni-logo-en">AL-AQSA UNIVERSITY</span>
+          </div>
+        </div>
+
+        <nav class="nav-links" aria-label="التنقل الرئيسي">
+          <button class="nav-btn" id="navHomeBtn" onclick="navigateTo('courses')">الصفحة الرئيسية</button>
+          <button class="nav-btn" id="navAdminBtn" onclick="navigateTo('admin')">لوحة التحكم</button>
+          <button class="nav-btn active" id="navCoursesBtn" onclick="navigateTo('courses')">مقرراتي الدراسية</button>
+        </nav>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="net-pill online" id="netToggleBtn" onclick="toggleNetworkMode()" title="تبديل حالة الاتصال بالإنترنت لاختبار وضع الأوفلاين">
+          <span class="net-dot"></span>
+          <span id="netStatusLabel">متصل بالإنترنت</span>
+        </button>
+
+        <button class="sync-btn" id="syncNowBtn" onclick="syncPendingSubmissions()" title="مزامنة التسليمات والعلامات مع الإدارة">
+          <span>مزامنة</span>
+          <span class="badge-count" id="pendingBadge">0</span>
+        </button>
+
+        <button class="user-avatar" id="userAvatarBtn" onclick="toggleRoleMode()" title="تبديل الدور بين الطالب (د) والإدارة (إ)">د</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: MY COURSES -->
+    <section id="coursesView" class="page-card">
+      <h1 class="page-title">مقرراتي الدراسية</h1>
+      <p class="greeting" id="greetingText">مرحباً، ديما! 👋</p>
+      <h2 class="section-heading">استعراض المقررات الدراسية</h2>
+
+      <div class="moodle-controls">
+        <div class="controls-row">
+          <select id="filterSelect" class="m-select" onchange="renderCourses()">
+            <option value="all">الكل</option>
+            <option value="inprogress">قيد التقدم</option>
+            <option value="completed">مكتملة</option>
+            <option value="starred">المفضلة ★</option>
+          </select>
+
+          <input type="text" id="searchInput" class="m-input search-grow" placeholder="بحث" oninput="renderCourses()" />
+        </div>
+
+        <div class="controls-row">
+          <select id="sortSelect" class="m-select" onchange="renderCourses()">
+            <option value="name">الفرز حسب اسم المقرر</option>
+            <option value="progress">الفرز حسب نسبة الإنجاز</option>
+          </select>
+
+          <select id="displaySelect" class="m-select" onchange="renderCourses()">
+            <option value="summary">الملخص</option>
+            <option value="compact">مختصر</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="course-list" id="courseListContainer"></div>
+
+      <div class="list-footer">
+        <div id="coursesCountLabel"></div>
         <div>
-          <div class="logo-title">السجل المدني</div>
-          <div class="logo-sub">إدارة المواطنين والأسر</div>
+          <span>عرض </span>
+          <select id="perPageSelect" class="m-select" onchange="renderCourses()">
+            <option value="12" selected>12</option>
+            <option value="6">6</option>
+            <option value="24">24</option>
+          </select>
         </div>
       </div>
+    </section>
 
-      <ul class="tabs">
-        <li><button class="active" data-tab="home"><span>نظرة عامة</span></button></li>
-        <li><button data-tab="list"><span>السجلات</span><span class="pill" id="cnt-all">0</span></button></li>
-        <li><button data-tab="check"><span>مراجعة البيانات</span><span class="pill" id="cnt-err">0</span></button></li>
-        <li><button data-tab="docs"><span>الوثائق</span></button></li>
-        <li><button data-tab="db"><span>قاعدة البيانات</span></button></li>
-      </ul>
-    </div>
-
-    <div class="nav-foot">
-      <div class="db-line">
-        <span><span class="dot"></span><span id="db-lbl">تخزين محلي</span></span>
-        <span id="db-num">0 سجل</span>
+    <!-- VIEW 2: COURSE DETAIL (WEEKLY MODULES + ACTIVITIES + QUIZZES) -->
+    <section id="courseDetailView" class="page-card" style="display: none;">
+      <div class="course-top-bar">
+        <button class="back-btn" onclick="navigateTo('courses')">← العودة إلى مقرراتي الدراسية</button>
+        <h2 class="course-detail-title" id="detailCourseTitle"></h2>
       </div>
-      <div style="display:flex;gap:6px">
-        <button class="btn sm" style="flex:1" id="btn-json">تصدير</button>
-        <button class="btn sm" style="flex:1" id="btn-demo">تجريبي</button>
-      </div>
-    </div>
-  </aside>
+      <div class="weeks-stack" id="weeksContainer"></div>
+    </section>
 
-  <div class="main">
-    <header class="header">
-      <div class="h-left">
-        <button class="menu-toggle" id="btn-burger">☰</button>
+    <!-- VIEW 3: ADMINISTRATION & GRADES SYNC -->
+    <section id="adminView" class="page-card" style="display: none;">
+      <div class="course-top-bar">
         <div>
-          <div class="h-title" id="head-title">نظرة عامة</div>
-          <div class="h-sub" id="head-sub">ملخص السجلات والأسر وحالة البيانات</div>
+          <h1 class="page-title" style="margin-bottom: 2px;">لوحة الإدارة والعلامات والمزامنة</h1>
+          <div class="course-term" id="lastSyncLabel">آخر مزامنة: لم تتم بعد</div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="sync-btn" onclick="syncPendingSubmissions()">مزامنة المعلّق الآن</button>
+          <button class="btn-secondary" onclick="exportGradesCSV()">تصدير العلامات CSV</button>
+          <button class="back-btn" onclick="navigateTo('courses')">← مقرراتي</button>
         </div>
       </div>
-      <button class="btn pri" id="btn-new">+ إضافة سجل</button>
-    </header>
 
-    <main class="wrap">
-      <section class="page active" id="pg-home">
-        <div class="kpis">
-          <div class="kpi"><div class="kpi-lbl">إجمالي السجلات</div><div class="kpi-val" id="k-tot">0</div><div class="kpi-sub" id="k-act">0 نشط</div></div>
-          <div class="kpi"><div class="kpi-lbl">عدد الأسر</div><div class="kpi-val" id="k-fam">0</div><div class="kpi-sub">متوسط الأسرة: <span id="k-avg">0</span></div></div>
-          <div class="kpi"><div class="kpi-lbl">جودة البيانات</div><div class="kpi-val" id="k-qual">100%</div><div class="kpi-sub">فحص تلقائي للسجلات</div></div>
-          <div class="kpi"><div class="kpi-lbl">ملاحظات للمراجعة</div><div class="kpi-val" id="k-err">0</div><div class="kpi-sub">تحتاج تحقق</div></div>
-        </div>
+      <div class="admin-stats" id="adminStatsGrid"></div>
 
-        <div class="cols">
-          <div class="box"><div class="box-head"><span class="box-title">التوزيع حسب المحافظة</span></div><div id="bars-city"></div></div>
-          <div class="box"><div class="box-head"><span class="box-title">التوزيع حسب الحالة</span></div><div id="bars-stat"></div></div>
-        </div>
-
-        <div class="box">
-          <div class="box-head">
-            <span class="box-title">أحدث السجلات</span>
-            <button class="btn sm" id="btn-go-list">عرض الكل</button>
-          </div>
-          <div class="tbl">
-            <table>
-              <thead><tr><th>رقم الهوية</th><th>الاسم الكامل</th><th>رقم الأسرة</th><th>المحافظة</th><th>الحالة</th></tr></thead>
-              <tbody id="tb-recent"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section class="page" id="pg-list">
-        <div class="box">
-          <div class="box-head">
-            <span class="box-title">قائمة المواطنين والأسر</span>
-            <div style="display:flex;gap:8px">
-              <button class="btn soft sm" id="btn-go-check">فحص البيانات</button>
-              <button class="btn pri sm" id="btn-new-2">+ إضافة سجل</button>
-            </div>
-          </div>
-          <div class="toolbar">
-            <input type="text" class="grow" id="inp-q" placeholder="بحث بالاسم، الهوية، رقم الأسرة، أو العنوان...">
-            <select id="sel-city">
-              <option value="">كل المحافظات</option>
-              <option>غزة</option><option>رفح</option><option>الوسطى</option><option>خانيونس</option>
-            </select>
-            <select id="sel-stat">
-              <option value="">كل الحالات</option>
-              <option>نشط</option><option>قيد المراجعة</option><option>تنبيه بيانات</option>
-            </select>
-          </div>
-          <div class="tbl">
-            <table>
-              <thead>
-                <tr><th>الهوية</th><th>الاسم الكامل</th><th>الميلاد</th><th>الاجتماعية</th><th>الأسرة</th><th>العنوان</th><th>الحالة</th><th>إجراءات</th></tr>
-              </thead>
-              <tbody id="tb-all"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section class="page" id="pg-check">
-        <div class="box">
-          <div class="box-head">
-            <span class="box-title">مراجعة وتصحيح البيانات</span>
-            <button class="btn pri sm" id="btn-recheck">إعادة الفحص</button>
-          </div>
-          <div id="box-notes"></div>
-        </div>
-      </section>
-
-      <section class="page" id="pg-docs">
-        <div class="cols">
-          <div class="box no-print">
-            <div class="box-head"><span class="box-title">بيانات الوثيقة</span></div>
-            <div class="fgrid">
-              <div class="fg full"><label>المواطن</label><select id="d-who"></select></div>
-              <div class="fg"><label>نوع الوثيقة</label><select id="d-type"><option>شهادة قيد فردي</option><option>بيان قيد أسرة</option><option>إفادة بيانات هوية</option></select></div>
-              <div class="fg"><label>جهة الإصدار</label><input type="text" id="d-off" value="مكتب السجل المدني"></div>
-              <div class="fg full"><label>الغرض</label><input type="text" id="d-pur" value="متابعة المعاملات الإدارية"></div>
-            </div>
-            <div style="margin-top:14px"><button class="btn pri" id="btn-print">طباعة / حفظ PDF</button></div>
-          </div>
-
-          <div class="box">
-            <div class="paper">
-              <div class="paper-top">
-                <div><strong>منظومة السجل المدني</strong><div id="v-off" style="font-size:.77rem;color:var(--muted)">مكتب السجل المدني</div></div>
-                <span class="tag" id="v-type">شهادة قيد فردي</span>
-              </div>
-              <div class="paper-grid">
-                <div><small>الاسم الكامل</small><strong id="v-name">-</strong></div>
-                <div><small>رقم الهوية</small><strong id="v-nid">-</strong></div>
-                <div><small>تاريخ الميلاد</small><strong id="v-dob">-</strong></div>
-                <div><small>الحالة الاجتماعية</small><strong id="v-mar">-</strong></div>
-                <div><small>رقم الأسرة</small><strong id="v-fam">-</strong></div>
-                <div><small>العنوان</small><strong id="v-adr">-</strong></div>
-              </div>
-              <div style="font-size:.81rem;color:#334155;border-top:1px solid var(--line);padding-top:10px">
-                الغرض: <span id="v-pur">متابعة المعاملات الإدارية</span> • التاريخ: <strong id="v-dt"></strong>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="page" id="pg-db">
-        <div class="box">
-          <div class="box-head">
-            <div>
-              <div class="box-title">إعدادات قاعدة البيانات (Supabase)</div>
-              <div class="h-sub">يعمل التطبيق محلياً تلقائياً، ويمكن ربطه بـ Supabase للمزامنة بين الأجهزة</div>
-            </div>
-            <span class="tag" id="sb-tag">محلي</span>
-          </div>
-          <div class="fgrid">
-            <div class="fg"><label>Project URL</label><input type="text" id="cfg-url" placeholder="https://xxxx.supabase.co"></div>
-            <div class="fg"><label>Anon Public Key</label><input type="password" id="cfg-key" placeholder="eyJhbGciOi..."></div>
-            <div class="fg"><label>اسم الجدول</label><input type="text" id="cfg-tbl" value="citizens"></div>
-            <div class="fg"><label>وضع التشغيل</label><select id="cfg-on"><option value="0">تخزين محلي فقط</option><option value="1">مزامنة مع Supabase</option></select></div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-            <button class="btn pri" id="btn-cfg-save">حفظ الإعدادات</button>
-            <button class="btn soft" id="btn-cfg-pull">سحب من Supabase</button>
-            <button class="btn" id="btn-cfg-push">رفع إلى Supabase</button>
-          </div>
-          <div style="margin-top:16px;padding:12px;background:var(--soft);border-radius:10px;font-size:.79rem;color:var(--muted)">
-            <strong style="color:var(--text)">كود إنشاء الجدول في Supabase SQL Editor:</strong>
-            <pre style="margin-top:6px;white-space:pre-wrap;direction:ltr;text-align:left;font-family:monospace;font-size:.75rem;color:#334155">create table if not exists citizens (
-  id bigint generated by default as identity primary key,
-  nid text not null,
-  name text not null,
-  dob text not null,
-  mar text not null,
-  fam text not null,
-  fsz int default 1,
-  city text not null,
-  adr text not null,
-  stat text default 'نشط',
-  created_at timestamptz default now()
-);</pre>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-</div>
-
-<div class="overlay" id="modal">
-  <div class="dialog">
-    <div class="box-head">
-      <span class="box-title" id="dlg-title">إضافة سجل</span>
-      <button class="btn sm" id="btn-x">✕</button>
-    </div>
-    <form id="frm">
-      <input type="hidden" id="idx" value="-1">
-      <div class="fgrid">
-        <div class="fg"><label>رقم الهوية</label><input type="text" id="in-nid" required></div>
-        <div class="fg"><label>الاسم الكامل</label><input type="text" id="in-name" required></div>
-        <div class="fg"><label>تاريخ الميلاد</label><input type="date" id="in-dob" required></div>
-        <div class="fg"><label>الحالة الاجتماعية</label><select id="in-mar"><option>أعزب / عزباء</option><option>متزوج / متزوجة</option><option>مطلق / مطلقة</option></select></div>
-        <div class="fg"><label>رقم الأسرة</label><input type="text" id="in-fam" required></div>
-        <div class="fg"><label>عدد الأفراد</label><input type="number" id="in-fsz" min="1" max="40" value="4" required></div>
-        <div class="fg"><label>المحافظة</label><select id="in-city"><option>غزة</option><option>رفح</option><option>الوسطى</option><option>خانيونس</option></select></div>
-        <div class="fg"><label>حالة القيد</label><select id="in-stat"><option>نشط</option><option>قيد المراجعة</option><option>تنبيه بيانات</option></select></div>
-        <div class="fg full"><label>العنوان</label><input type="text" id="in-adr" required></div>
+      <div class="controls-row" style="margin-bottom: 12px;">
+        <select id="adminCourseFilter" class="m-select" onchange="renderAdminTable()">
+          <option value="all">جميع المقررات</option>
+        </select>
+        <select id="adminStatusFilter" class="m-select" onchange="renderAdminTable()">
+          <option value="all">جميع الحالات</option>
+          <option value="pending">بانتظار المزامنة (أوفلاين)</option>
+          <option value="synced">تمت المزامنة مع الإدارة</option>
+        </select>
       </div>
-      <div class="d-foot">
-        <button type="button" class="btn" id="btn-no">إلغاء</button>
-        <button type="submit" class="btn pri">حفظ</button>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>المقرر</th>
+              <th>النشاط / الاختبار</th>
+              <th>الإجابة / التسليم</th>
+              <th>الحالة</th>
+              <th>العلامة</th>
+              <th>ملاحظة الإدارة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="adminSubmissionsBody"></tbody>
+        </table>
       </div>
-    </form>
-  </div>
-</div>
+    </section>
+  </main>
 
-<div class="toast" id="toast"></div>
+  <button class="help-fab" onclick="openHelpInfo()" title="مساعدة حول العمل بدون إنترنت والمزامنة">؟</button>
+  <div class="toast" id="toastBox"></div>
 
-<script>
-const K_DATA = "civil_clean_data_v1";
-const K_CFG  = "civil_clean_cfg_v1";
+  <script>
+    const STORAGE_KEY = 'alaqsa_moodle_offline_portal_v1';
 
-const SEED = [
-  {nid:"904182735",name:"إبراهيم خليل حسن منصور",dob:"1998-04-12",mar:"متزوج / متزوجة",fam:"FAM-204",fsz:5,city:"غزة",adr:"حي النصر",stat:"نشط"},
-  {nid:"908451290",name:"ديما سامي عمر الشوا",dob:"2002-09-21",mar:"أعزب / عزباء",fam:"FAM-204",fsz:5,city:"غزة",adr:"حي النصر",stat:"نشط"},
-  {nid:"912004817",name:"طارق نبيل محمد أبو سمرة",dob:"1985-01-30",mar:"متزوج / متزوجة",fam:"FAM-311",fsz:6,city:"رفح",adr:"حي الجنينة",stat:"نشط"},
-  {nid:"91577234",name:"سلمى عادل يوسف بركات",dob:"2019-06-15",mar:"متزوج / متزوجة",fam:"FAM-402",fsz:3,city:"الوسطى",adr:"الزوايدة",stat:"تنبيه بيانات"},
-  {nid:"919338012",name:"مروان حسام سعيد النجار",dob:"1992-11-08",mar:"أعزب / عزباء",fam:"FAM-518",fsz:4,city:"خانيونس",adr:"البلد",stat:"قيد المراجعة"}
-];
+    const COURSES_DATA = [
+      {
+        id: 'typo-101',
+        title: 'تايبوغرافي أ. مهند صبحي سعادة',
+        term: 'الفصل الأول 2026/2027 - كلية مجتمع الأقصى - العلوم التكنولوجية',
+        thumbType: 'typo',
+        weeks: [
+          { id: 'w1', label: '17 أكتوبر - 23 أكتوبر', isCurrent: false, items: [] },
+          { id: 'w2', label: '24 أكتوبر - 30 أكتوبر', isCurrent: false, items: [] },
+          {
+            id: 'w3',
+            label: '31 أكتوبر - 6 نوفمبر',
+            isCurrent: false,
+            items: [
+              {
+                id: 'typo-doc-1',
+                type: 'doc',
+                title: 'توصيف مساق التايبوغرافي',
+                summary: 'الطرح الأكاديمي العملي لمساق التايبوغرافي (Typography)'
+              },
+              {
+                id: 'typo-forum-1',
+                type: 'forum',
+                title: 'المحاضرة الأولى: التايبوغرافي: نظريات الحروف وتطبيقاتها التصميمية',
+                summary: 'الفكرة المحورية للوحدة: كيف تتحول الحروف من رموز لغوية إلى عناصر بصرية تسهم في بناء المعنى، وتنظيم المعلومات، والتأثير في المتلقي؟ يمثل هذا السؤال الأساس الذي ستبنى عليه الوحدة، وسيعود إليه الطالب في الأسابيع اللاحقة عند دراسة تشريح الحروف، والتنضيد، والتكوين، وقابلية القراءة، والتصميم الطباعي العربي.'
+              }
+            ]
+          },
+          {
+            id: 'w4',
+            label: '7 نوفمبر - 13 نوفمبر',
+            isCurrent: false,
+            items: [
+              {
+                id: 'typo-forum-2',
+                type: 'forum',
+                title: 'المحاضرة الثانية: تاريخ الحروف والطباعة وتطور الكتابة',
+                summary: 'الحرف ليس شكل ثابت...',
+                url: 'https://moodle.alaqsa.edu.ps/pluginfile.php/573590/mod_forum/intro/%D8%AA%D8%B7%D9%88%D8%B1%20%D8%A7%D9%84%D8%AD%D8%B1%D9%88%D9%81%20%D9%88%D8%A7%D9%84%D8%B7%D8%A8%D8%A7%D8%B9%D8%A9.pdf'
+              }
+            ]
+          },
+          {
+            id: 'w5',
+            label: '14 نوفمبر - 20 نوفمبر',
+            isCurrent: false,
+            items: [
+              {
+                id: 'typo-forum-3',
+                type: 'forum',
+                title: 'المحاضرة الثالثة : التشريح الطباعي للحروف العربية واللاتينية',
+                summary: 'كيف يمكن تفحصهم الحرف من الداخل قبل استخدامه في التصميم ؟',
+                url: 'https://moodle.alaqsa.edu.ps/pluginfile.php/578394/mod_forum/intro/%D8%AA%D8%B4%D8%B1%D9%8A%D8%AD%20%D8%A7%D9%84%D8%AD%D8%B1%D9%88%D9%81%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9%20%D9%88%D8%A7%D9%84%D9%84%D8%A7%D8%AA%D9%8A%D9%86%D9%8A%D8%A9.pdf'
+              },
+              {
+                id: 'typo-quiz-1',
+                type: 'quiz',
+                title: 'اختبار قصير (1): أسس التايبوغرافي وتشريح الحروف (يعمل بدون إنترنت)',
+                maxScore: 20,
+                questions: [
+                  {
+                    q: 'ما الدور الأساسي للتايبوغرافي في التصميم البصري؟',
+                    options: [
+                      'تنظيم المعلومات وتعزيز قابلية القراءة وبناء المعنى',
+                      'استبدال الصور الفوتوغرافية بالكامل',
+                      'تقليل جودة الطباعة لتوفير الحبر'
+                    ],
+                    correct: 0
+                  },
+                  {
+                    q: 'لماذا يدرس المصمم تشريح الحروف قبل التنضيد؟',
+                    options: [
+                      'لفهم النسب والتباين وتناسق الكتلة البصرية',
+                      'لتغيير قواعد الإملاء اللغوي',
+                      'لحذف المسافات بين الكلمات'
+                    ],
+                    correct: 0
+                  }
+                ]
+              }
+            ]
+          },
+          { id: 'w6', label: '21 نوفمبر - 27 نوفمبر', isCurrent: false, items: [] },
+          { id: 'w7', label: '28 نوفمبر - 4 ديسمبر', isCurrent: false, items: [] },
+          {
+            id: 'w8',
+            label: '5 ديسمبر - 11 ديسمبر',
+            isCurrent: false,
+            items: [
+              {
+                id: 'typo-forum-4',
+                type: 'forum',
+                title: 'المحاضرة الرابعة تصنيفات الخطوط العربية واللاتينية ودلالة كل منها وتأثير استخدامه',
+                summary: 'تقديم تصنيفات الخطوط العربية واللاتينية ودلالة كل منها وتأثير استخدامه في التصميم'
+              }
+            ]
+          },
+          { id: 'w9', label: '12 ديسمبر - 18 ديسمبر', isCurrent: true, items: [] },
+          { id: 'w10', label: '19 ديسمبر - 25 ديسمبر', isCurrent: false, items: [] },
+          { id: 'w11', label: '26 ديسمبر - 1 يناير', isCurrent: false, items: [] }
+        ]
+      },
+      {
+        id: 'gfx2-202',
+        title: 'تصميم جرافيكي بالحاسوب (2) أ.أسماء رضوان كلاب',
+        term: 'الفصل الأول 2026/2027 - كلية مجتمع الأقصى - العلوم التكنولوجية',
+        thumbType: 'geo1',
+        weeks: [
+          {
+            id: 'g2-w1',
+            label: '14 نوفمبر - 20 نوفمبر',
+            isCurrent: false,
+            items: [
+              {
+                id: 'g2-url-1',
+                type: 'url',
+                title: 'المحاضرة السادسة',
+                summary: 'مراجعة الطبقات والأقنعة وتطبيقات التكوين الرقمي.'
+              },
+              {
+                id: 'g2-url-2',
+                type: 'url',
+                title: 'شرح أداة القلم Pen Tool في برنامج Adobe Illustrator',
+                summary: 'التدرب على رسم المسارات المنحنية ونقاط الارتكاز بدقة.'
+              },
+              {
+                id: 'g2-assign-1',
+                type: 'assign',
+                title: 'إعادة رسم شعار باستخدام أداة القلم (Pen Tool)',
+                due: 'تستحق الثلاثاء، 15 ديسمبر 2026، 11:00 PM',
+                maxScore: 25,
+                spec: {
+                  settings: [
+                    'اسم الملف: (اسم الطالب ثلاثي)',
+                    'مقاس لوحة العمل (Artboard): A4',
+                    'وحدة القياس: Centimeters',
+                    'نظام الألوان: CMYK',
+                    'مساحة الأمان (Bleed): 3 mm من جميع الجهات'
+                  ],
+                  steps: [
+                    'إنشاء ملف جديد بالإعدادات المحددة أعلاه',
+                    'إدراج صورة الشعار المرفق داخل لوحة العمل',
+                    'إنشاء طبقة جديدة مخصصة للرسم مع قفل طبقة الصورة المرجعية',
+                    'استخدام أداة القلم (Pen Tool) وأداة رسم الأشكال لإعادة رسم جميع أجزاء الشعار',
+                    'التحكم بنقاط الارتكاز (Anchor Points) ومقابض الاتجاه (Direction Handles) للحصول على منحنيات دقيقة وناعمة',
+                    'رسم أجزاء الشعار بصورة منفصلة مع مراعاة تناسق الأشكال والمسافات بينها',
+                    'المحافظة على تناسق الألوان والأشكال مع الصورة المرجعية',
+                    'تنظيم العمل داخل Layers لتسهيل التعديل والمراجعة'
+                  ],
+                  reqs: [
+                    'تسليم ملف Illustrator بصيغة AI قابل للتعديل وصورة JPG واضحة وإظهار الطبقات داخل البرنامج',
+                    'تسمية الملف بالاسم الثلاثي للطالب',
+                    'التأكد من اكتمال التصميم ومطابقته للصورة المرجعية',
+                    'رفع الملف على Google Drive وتفعيل صلاحية الوصول (أي شخص لديه الرابط يمكنه العرض)',
+                    'تسليم رابط Google Drive في مكان التسليم المخصص على منصة Moodle'
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            id: 'g2-w2',
+            label: '21 نوفمبر - 27 نوفمبر',
+            isCurrent: false,
+            items: [
+              { id: 'g2-u2-1', type: 'url', title: 'نشاط أداة القلم', summary: 'تطبيق عملي على رسم المنحنيات المغلقة.' },
+              { id: 'g2-u2-2', type: 'url', title: 'نشاط أداة الفرشاة', summary: 'تجربة سماكات الفرش والتأثيرات الخطية.' },
+              { id: 'g2-u2-3', type: 'url', title: 'شرح أداة الفرشاة والنصوص', summary: 'دمج النصوص على المسارات مع الفرش.' }
+            ]
+          },
+          { id: 'g2-w3', label: '28 نوفمبر - 4 ديسمبر', isCurrent: false, items: [] },
+          { id: 'g2-w4', label: '5 ديسمبر - 11 ديسمبر', isCurrent: false, items: [] },
+          { id: 'g2-w5', label: '12 ديسمبر - 18 ديسمبر', isCurrent: true, items: [] }
+        ]
+      },
+      {
+        id: 'gfx3-303',
+        title: 'تصميم جرافيكي بالحاسوب (3) أ.إبراهيم محمد أبو مطلق',
+        term: 'الفصل الأول 2026/2027 - كلية مجتمع الأقصى - العلوم التكنولوجية',
+        thumbType: 'blue',
+        weeks: [
+          {
+            id: 'g3-w1',
+            label: '5 ديسمبر - 11 ديسمبر',
+            isCurrent: false,
+            items: [
+              {
+                id: 'g3-quiz-1',
+                type: 'quiz',
+                title: 'اختبار (1): الهوية البصرية ونظام الألوان CMYK مقابل RGB',
+                maxScore: 20,
+                questions: [
+                  {
+                    q: 'أي نظام لوني يُستخدم عادةً للطباعة التجارية والمنشورات الورقية؟',
+                    options: ['CMYK', 'RGB', 'HEX'],
+                    correct: 0
+                  },
+                  {
+                    q: 'ما أهمية دليل الهوية البصرية للمشروع؟',
+                    options: [
+                      'ضمان اتساق الشعار والألوان والخطوط عبر كافة التطبيقات',
+                      'إخفاء اسم المشروع عن الجمهور',
+                      'إلغاء الحاجة إلى ملفات العمل المصدرية'
+                    ],
+                    correct: 0
+                  }
+                ]
+              }
+            ]
+          },
+          { id: 'g3-w2', label: '12 ديسمبر - 18 ديسمبر', isCurrent: true, items: [] }
+        ]
+      },
+      {
+        id: 'pack-404',
+        title: 'تقنيات الطباعة والتغليف أ.إبراهيم هاني سالم ديب',
+        term: 'الفصل الأول 2026/2027 - كلية مجتمع الأقصى - العلوم التكنولوجية',
+        thumbType: 'purple',
+        weeks: [
+          {
+            id: 'pk-w1',
+            label: '5 ديسمبر - 11 ديسمبر',
+            isCurrent: false,
+            items: [
+              {
+                id: 'pk-assign-1',
+                type: 'assign',
+                title: 'نشاط تصميم عبوة منتج مع مراعاة Bleed (3 mm)',
+                due: 'تستحق الخميس، 17 ديسمبر 2026، 10:00 PM',
+                maxScore: 25,
+                spec: {
+                  settings: ['نظام الألوان: CMYK', 'هامش الأمان والقص (Bleed): 3 mm'],
+                  steps: ['تجهيز مخطط القص (Dieline)', 'توزيع بيانات المنتج والباركود بوضوح'],
+                  reqs: ['إرفاق رابط المعاينة أو وصف خطوات التنفيذ']
+                }
+              }
+            ]
+          },
+          { id: 'pk-w2', label: '12 ديسمبر - 18 ديسمبر', isCurrent: true, items: [] }
+        ]
+      },
+      {
+        id: 'mat-505',
+        title: 'خامات وأدوات التصميم أ.زينب بدري التركماني',
+        term: 'الفصل الأول 2026/2027 - كلية مجتمع الأقصى - العلوم التكنولوجية',
+        thumbType: 'teal',
+        weeks: [
+          {
+            id: 'mt-w1',
+            label: '12 ديسمبر - 18 ديسمبر',
+            isCurrent: true,
+            items: [
+              {
+                id: 'mt-quiz-1',
+                type: 'quiz',
+                title: 'اختبار الأسبوع الحالي: الورق والخامات الطباعية',
+                maxScore: 15,
+                questions: [
+                  {
+                    q: 'ماذا يعني ارتفاع وزن الورق (GSM) في الأعمال الطباعية؟',
+                    options: [
+                      'زيادة سماكة ومتانة الورق مقارنة بالورق الخفيف',
+                      'انخفاض دقة الألوان تلقائياً',
+                      'عدم إمكانية طباعة النصوص عليه'
+                    ],
+                    correct: 0
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'grad-606',
+        title: 'مشروع تخرج أ.إبراهيم هاني سالم ديب',
+        term: 'الفصل الأول 2026/2027 - كلية مجتمع الأقصى - العلوم التكنولوجية',
+        thumbType: 'mint',
+        weeks: [
+          {
+            id: 'gr-w1',
+            label: '12 ديسمبر - 18 ديسمبر',
+            isCurrent: true,
+            items: [
+              {
+                id: 'gr-assign-1',
+                type: 'assign',
+                title: 'تسليم ملخص مرحلة البحث وتحديد الفكرة لمشروع التخرج',
+                due: 'تستحق السبت، 19 ديسمبر 2026، 09:00 PM',
+                maxScore: 30,
+                spec: {
+                  settings: ['عنوان المشروع المقترح', 'الفئة المستهدفة والرسالة البصرية'],
+                  steps: ['تحديد المشكلة البحثية أو التصميمية', 'توثيق المراجع البصرية الأولية'],
+                  reqs: ['إدراج رابط الملف أو ملخص التسليم']
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ];
 
-let rows = [];
-let notes = [];
-let cfg = {url:"", key:"", tbl:"citizens", on:false};
+    const DEFAULT_STATE = {
+      studentName: 'ديما',
+      role: 'student',
+      isOnline: true,
+      selectedCourseId: null,
+      starredCourses: ['typo-101', 'gfx2-202'],
+      completedItems: ['typo-doc-1'],
+      submissions: [],
+      lastSyncAt: null
+    };
 
-function msg(t){
-  const el = document.getElementById("toast");
-  el.textContent = t;
-  el.classList.add("show");
-  clearTimeout(window._tm);
-  window._tm = setTimeout(() => el.classList.remove("show"), 2400);
-}
+    let state = loadState();
 
-function loadCfg(){
-  try{
-    const s = localStorage.getItem(K_CFG);
-    if(s) cfg = Object.assign(cfg, JSON.parse(s));
-  }catch(e){}
-  document.getElementById("cfg-url").value = cfg.url || "";
-  document.getElementById("cfg-key").value = cfg.key || "";
-  document.getElementById("cfg-tbl").value = cfg.tbl || "citizens";
-  document.getElementById("cfg-on").value = cfg.on ? "1" : "0";
-  syncBadge();
-}
-
-function syncBadge(){
-  const ok = Boolean(cfg.on && cfg.url && cfg.key);
-  document.getElementById("sb-tag").textContent = ok ? "مربوط بـ Supabase" : "محلي";
-  document.getElementById("sb-tag").className = ok ? "tag ok" : "tag";
-  document.getElementById("db-lbl").textContent = ok ? "Supabase + محلي" : "تخزين محلي";
-}
-
-function saveRows(){
-  try{localStorage.setItem(K_DATA, JSON.stringify(rows));}catch(e){}
-}
-
-function loadRows(){
-  try{
-    const s = localStorage.getItem(K_DATA);
-    if(s){
-      const p = JSON.parse(s);
-      if(Array.isArray(p) && p.length){rows = p; return;}
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          starredCourses: Array.isArray(parsed.starredCourses) ? parsed.starredCourses : [...DEFAULT_STATE.starredCourses],
+          completedItems: Array.isArray(parsed.completedItems) ? parsed.completedItems : [...DEFAULT_STATE.completedItems],
+          submissions: Array.isArray(parsed.submissions) ? parsed.submissions : []
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
     }
-  }catch(e){}
-  rows = SEED.map(x => Object.assign({}, x));
-  saveRows();
-}
 
-function headers(){
-  return {
-    "apikey": cfg.key,
-    "Authorization": "Bearer " + cfg.key,
-    "Content-Type": "application/json",
-    "Prefer": "return=representation"
-  };
-}
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('تعذر حفظ البيانات محلياً');
+      }
+      updateHeaderStatus();
+    }
 
-async function pullSb(){
-  if(!cfg.url || !cfg.key){msg("أدخل بيانات Supabase أولاً"); return;}
-  try{
-    const u = cfg.url.replace(/\/+$/,"") + "/rest/v1/" + encodeURIComponent(cfg.tbl) + "?select=*";
-    const r = await fetch(u, {headers: headers()});
-    if(!r.ok) throw new Error("HTTP " + r.status);
-    const data = await r.json();
-    if(Array.isArray(data)){
-      rows = data.map(x => ({
-        nid:x.nid||"", name:x.name||"", dob:x.dob||"", mar:x.mar||"أعزب / عزباء",
-        fam:x.fam||"", fsz:Number(x.fsz)||1, city:x.city||"غزة", adr:x.adr||"", stat:x.stat||"نشط"
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        box.classList.remove('show');
+      }, 2800);
+    }
+
+    function updateHeaderStatus() {
+      const netBtn = document.getElementById('netToggleBtn');
+      const netLabel = document.getElementById('netStatusLabel');
+      const pendingCount = state.submissions.filter(s => s.status === 'pending').length;
+      const badge = document.getElementById('pendingBadge');
+      const avatar = document.getElementById('userAvatarBtn');
+      const greeting = document.getElementById('greetingText');
+
+      if (state.isOnline) {
+        netBtn.className = 'net-pill online';
+        netLabel.textContent = 'متصل بالإنترنت';
+      } else {
+        netBtn.className = 'net-pill offline';
+        netLabel.textContent = 'وضع بدون إنترنت';
+      }
+
+      badge.textContent = pendingCount;
+      avatar.textContent = state.role === 'admin' ? 'إ' : 'د';
+      greeting.textContent = state.role === 'admin'
+        ? 'مرحباً، مشرف الإدارة! 👋'
+        : `مرحباً، ${state.studentName}! 👋`;
+    }
+
+    function toggleNetworkMode() {
+      state.isOnline = !state.isOnline;
+      saveState();
+      if (state.isOnline) {
+        const pendingCount = state.submissions.filter(s => s.status === 'pending').length;
+        if (pendingCount > 0) {
+          syncPendingSubmissions();
+        } else {
+          showToast('تمت العودة إلى وضع الاتصال بالإنترنت');
+        }
+      } else {
+        showToast('تم تفعيل وضع بدون إنترنت — يمكنك حل الأنشطة والاختبارات محلياً');
+      }
+      if (document.getElementById('courseDetailView').style.display !== 'none') {
+        renderCourseDetail(state.selectedCourseId);
+      }
+      if (document.getElementById('adminView').style.display !== 'none') {
+        renderAdminView();
+      }
+    }
+
+    function toggleRoleMode() {
+      state.role = state.role === 'student' ? 'admin' : 'student';
+      saveState();
+      if (state.role === 'admin') {
+        navigateTo('admin');
+        showToast('تم التبديل إلى لوحة الإدارة والعلامات');
+      } else {
+        navigateTo('courses');
+        showToast('تم التبديل إلى عرض الطالب (ديما)');
+      }
+    }
+
+    function navigateTo(viewName) {
+      const coursesView = document.getElementById('coursesView');
+      const detailView = document.getElementById('courseDetailView');
+      const adminView = document.getElementById('adminView');
+
+      coursesView.style.display = 'none';
+      detailView.style.display = 'none';
+      adminView.style.display = 'none';
+
+      document.getElementById('navHomeBtn').classList.remove('active');
+      document.getElementById('navAdminBtn').classList.remove('active');
+      document.getElementById('navCoursesBtn').classList.remove('active');
+
+      if (viewName === 'courses') {
+        coursesView.style.display = 'block';
+        document.getElementById('navHomeBtn').classList.add('active');
+        document.getElementById('navCoursesBtn').classList.add('active');
+        renderCourses();
+      } else if (viewName === 'detail') {
+        detailView.style.display = 'block';
+        document.getElementById('navCoursesBtn').classList.add('active');
+        renderCourseDetail(state.selectedCourseId || COURSES_DATA[0].id);
+      } else if (viewName === 'admin') {
+        adminView.style.display = 'block';
+        document.getElementById('navAdminBtn').classList.add('active');
+        renderAdminView();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCourse(courseId) {
+      state.selectedCourseId = courseId;
+      saveState();
+      navigateTo('detail');
+    }
+
+    function getCourseProgress(course) {
+      const totalItems = course.weeks.reduce((acc, w) => acc + (w.items ? w.items.length : 0), 0);
+      if (totalItems === 0) return 0;
+      const doneItems = course.weeks.reduce((acc, w) => {
+        const wDone = (w.items || []).filter(item => {
+          const isCompleted = state.completedItems.includes(item.id);
+          const hasSubmitted = state.submissions.some(s => s.itemId === item.id);
+          return isCompleted || hasSubmitted;
+        }).length;
+        return acc + wDone;
+      }, 0);
+      return Math.round((doneItems / totalItems) * 100);
+    }
+
+    function renderThumbSVG(type) {
+      const map = {
+        typo: `
+          <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+            <rect width="56" height="56" fill="#0d9488"/>
+            <rect x="8" y="8" width="18" height="18" rx="3" fill="#2dd4bf" opacity="0.7"/>
+            <rect x="30" y="8" width="18" height="18" rx="3" fill="#f0fdfa" opacity="0.35"/>
+            <rect x="8" y="30" width="18" height="18" rx="3" fill="#f0fdfa" opacity="0.35"/>
+            <rect x="30" y="30" width="18" height="18" rx="3" fill="#14b8a6" opacity="0.85"/>
+          </svg>`,
+        geo1: `
+          <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+            <rect width="56" height="56" fill="#99f6e4"/>
+            <polygon points="10,12 28,6 34,24 14,28" fill="#14b8a6" opacity="0.75"/>
+            <polygon points="24,26 46,20 48,44 26,48" fill="#0f766e" opacity="0.7"/>
+          </svg>`,
+        blue: `
+          <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+            <rect width="56" height="56" fill="#0284c7"/>
+            <rect x="10" y="10" width="16" height="16" fill="#38bdf8" opacity="0.75"/>
+            <rect x="28" y="28" width="18" height="18" fill="#0369a1" opacity="0.85"/>
+          </svg>`,
+        purple: `
+          <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+            <rect width="56" height="56" fill="#6366f1"/>
+            <polygon points="12,44 28,12 44,44" fill="#a5b4fc" opacity="0.65"/>
+          </svg>`,
+        teal: `
+          <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+            <rect width="56" height="56" fill="#0d9488"/>
+            <circle cx="28" cy="28" r="15" fill="#5eead4" opacity="0.55"/>
+          </svg>`,
+        mint: `
+          <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+            <rect width="56" height="56" fill="#5eead4"/>
+            <rect x="12" y="12" width="32" height="32" rx="6" fill="#0f766e" opacity="0.45"/>
+          </svg>`
+      };
+      return map[type] || map.typo;
+    }
+
+    function renderCourses() {
+      const filterVal = document.getElementById('filterSelect').value;
+      const searchVal = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sortVal = document.getElementById('sortSelect').value;
+      const displayVal = document.getElementById('displaySelect').value;
+      const perPage = parseInt(document.getElementById('perPageSelect').value, 10) || 12;
+
+      let list = COURSES_DATA.map(c => ({
+        ...c,
+        progress: getCourseProgress(c),
+        starred: state.starredCourses.includes(c.id)
       }));
-      saveRows(); refresh(); msg("تم سحب " + rows.length + " سجل");
+
+      if (filterVal === 'inprogress') {
+        list = list.filter(c => c.progress > 0 && c.progress < 100);
+      } else if (filterVal === 'completed') {
+        list = list.filter(c => c.progress === 100);
+      } else if (filterVal === 'starred') {
+        list = list.filter(c => c.starred);
+      }
+
+      if (searchVal) {
+        list = list.filter(c =>
+          c.title.toLowerCase().includes(searchVal) ||
+          c.term.toLowerCase().includes(searchVal)
+        );
+      }
+
+      if (sortVal === 'name') {
+        list.sort((a, b) => a.title.localeCompare(b.title, 'ar'));
+      } else if (sortVal === 'progress') {
+        list.sort((a, b) => b.progress - a.progress);
+      }
+
+      const visibleList = list.slice(0, perPage);
+      const container = document.getElementById('courseListContainer');
+
+      if (visibleList.length === 0) {
+        container.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-muted);">لا توجد مقررات مطابقة لخيارات البحث أو التصفية الحالية.</div>`;
+      } else {
+        container.innerHTML = visibleList.map(course => {
+          const thumbHtml = displayVal === 'summary'
+            ? `<div class="course-thumb">${renderThumbSVG(course.thumbType)}</div>`
+            : '';
+          const progressHtml = displayVal === 'summary'
+            ? `<div class="course-mini-progress">
+                 <div class="mini-bar"><div class="mini-bar-fill" style="width: ${course.progress}%"></div></div>
+                 <span class="mini-pct">${course.progress}%</span>
+                 ${course.starred ? '<span style="color:#d97706;font-size:13px;">★</span>' : ''}
+               </div>`
+            : '';
+
+          return `
+            <div class="course-row">
+              <div class="course-row-main" onclick="openCourse('${course.id}')">
+                ${thumbHtml}
+                <div class="course-meta">
+                  <a href="javascript:void(0)" class="course-link" onclick="event.stopPropagation(); openCourse('${course.id}')">${escapeHtml(course.title)}</a>
+                  <div class="course-term">${escapeHtml(course.term)}</div>
+                  ${progressHtml}
+                </div>
+              </div>
+              <div class="course-row-actions">
+                <button class="dots-btn" onclick="toggleCourseMenu(event, '${course.id}')" title="خيارات المقرر">⋮</button>
+                <div class="dropdown-menu" id="menu-${course.id}">
+                  <button class="dropdown-item" onclick="openCourse('${course.id}')">فتح المقرر</button>
+                  <button class="dropdown-item" onclick="toggleStarCourse('${course.id}')">${course.starred ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة ★'}</button>
+                  <button class="dropdown-item" onclick="navigateTo('admin')">عرض العلامات في الإدارة</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('coursesCountLabel').textContent =
+        `عرض ${visibleList.length} من أصل ${list.length} مقررات دراسية`;
     }
-  }catch(e){msg("فشل السحب: " + e.message);}
-}
 
-async function pushSb(){
-  if(!cfg.url || !cfg.key){msg("أدخل بيانات Supabase أولاً"); return;}
-  try{
-    const u = cfg.url.replace(/\/+$/,"") + "/rest/v1/" + encodeURIComponent(cfg.tbl);
-    const r = await fetch(u, {method:"POST", headers:headers(), body:JSON.stringify(rows)});
-    if(!r.ok) throw new Error("HTTP " + r.status);
-    msg("تم رفع السجلات بنجاح");
-  }catch(e){msg("فشل الرفع: " + e.message);}
-}
-
-function age(dob){
-  if(!dob) return null;
-  const d = new Date(dob);
-  if(isNaN(d.getTime())) return null;
-  const n = new Date();
-  let a = n.getFullYear() - d.getFullYear();
-  if(n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--;
-  return a;
-}
-
-function checkData(){
-  notes = [];
-  rows.forEach((r, i) => {
-    const dig = String(r.nid || "").replace(/\D/g, "");
-    const ag = age(r.dob);
-    if(dig.length !== 9){
-      notes.push({
-        t:"هوية غير مكتملة: " + r.name,
-        d:"الرقم (" + (r.nid || "فارغ") + ") ليس 9 أرقام",
-        b:"إكمال الهوية",
-        fn:() => {rows[i].nid = (dig + "900000000").slice(0,9); rows[i].stat = "نشط";}
+    function toggleCourseMenu(event, courseId) {
+      event.stopPropagation();
+      document.querySelectorAll('.dropdown-menu.open').forEach(m => {
+        if (m.id !== `menu-${courseId}`) m.classList.remove('open');
       });
+      const menu = document.getElementById(`menu-${courseId}`);
+      if (menu) menu.classList.toggle('open');
     }
-    if(ag !== null && ag < 16 && r.mar !== "أعزب / عزباء"){
-      notes.push({
-        t:"تعارض العمر والحالة: " + r.name,
-        d:"العمر " + ag + " سنة والحالة (" + r.mar + ")",
-        b:"ضبط الحالة",
-        fn:() => {rows[i].mar = "أعزب / عزباء"; rows[i].stat = "نشط";}
+
+    function toggleStarCourse(courseId) {
+      const idx = state.starredCourses.indexOf(courseId);
+      if (idx >= 0) {
+        state.starredCourses.splice(idx, 1);
+        showToast('تمت إزالة المقرر من المفضلة');
+      } else {
+        state.starredCourses.push(courseId);
+        showToast('تمت إضافة المقرر إلى المفضلة ★');
+      }
+      saveState();
+      renderCourses();
+    }
+
+    function toggleCompletedItem(itemId) {
+      const idx = state.completedItems.indexOf(itemId);
+      if (idx >= 0) {
+        state.completedItems.splice(idx, 1);
+      } else {
+        state.completedItems.push(itemId);
+        showToast('تم تسجيل إتمام العنصر محلياً');
+      }
+      saveState();
+      renderCourseDetail(state.selectedCourseId);
+    }
+
+    function renderCourseDetail(courseId) {
+      const course = COURSES_DATA.find(c => c.id === courseId) || COURSES_DATA[0];
+      state.selectedCourseId = course.id;
+      document.getElementById('detailCourseTitle').textContent = course.title;
+
+      const weeksContainer = document.getElementById('weeksContainer');
+      weeksContainer.innerHTML = course.weeks.map(week => {
+        const badgeHtml = week.isCurrent
+          ? `<span class="badge-current-week">الأسبوع الحالي</span>`
+          : '';
+
+        const itemsHtml = (week.items && week.items.length > 0)
+          ? week.items.map(item => renderCourseItem(course, item)).join('')
+          : `<div style="font-size: 12.5px; color: var(--text-muted); padding: 4px 0;">لا توجد أنشطة أو ملفات مضافة في هذا الأسبوع حالياً.</div>`;
+
+        return `
+          <div class="week-card" id="week-${week.id}">
+            <div class="week-header" onclick="toggleWeekCard('${week.id}')">
+              <div class="week-title-wrap">
+                <span class="week-date">${escapeHtml(week.label)}</span>
+                ${badgeHtml}
+              </div>
+              <span class="week-chevron">⌄</span>
+            </div>
+            <div class="week-body">
+              ${itemsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleWeekCard(weekId) {
+      const card = document.getElementById(`week-${weekId}`);
+      if (card) card.classList.toggle('collapsed');
+    }
+
+    function renderCourseItem(course, item) {
+      const iconClass = {
+        doc: 'icon-doc',
+        forum: 'icon-forum',
+        url: 'icon-url',
+        assign: 'icon-assign',
+        quiz: 'icon-quiz'
+      }[item.type] || 'icon-doc';
+
+      const iconGlyph = {
+        doc: '📄',
+        forum: '💬',
+        url: '🔗',
+        assign: '📝',
+        quiz: '✅'
+      }[item.type] || '📄';
+
+      const isDone = state.completedItems.includes(item.id) || state.submissions.some(s => s.itemId === item.id);
+
+      let bodyHtml = '';
+      if (item.summary) {
+        bodyHtml += `<div class="cm-summary">${escapeHtml(item.summary)}</div>`;
+      }
+      if (item.url) {
+        bodyHtml += `<a href="${escapeAttr(item.url)}" target="_blank" rel="noopener" class="cm-url-text">${escapeHtml(item.url)}</a>`;
+      }
+      if (item.due) {
+        bodyHtml += `<div class="due-text">${escapeHtml(item.due)}</div>`;
+      }
+      if (item.spec) {
+        bodyHtml += `
+          <div class="spec-box">
+            <h5>إعدادات ملف العمل</h5>
+            <ul>${item.spec.settings.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+            <h5>خطوات تنفيذ النشاط</h5>
+            <ol>${item.spec.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+            <h5>متطلبات التسليم</h5>
+            <ul>${item.spec.reqs.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+          </div>
+        `;
+      }
+
+      const existingSub = state.submissions.find(s => s.itemId === item.id && s.studentName === state.studentName);
+
+      if (item.type === 'assign') {
+        const defaultLink = existingSub ? existingSub.answer : '';
+        const defaultNotes = existingSub ? existingSub.notes : '';
+        const statusBanner = existingSub
+          ? `<div class="status-banner ${existingSub.status === 'synced' ? 'status-synced' : 'status-pending'}">
+               ${existingSub.status === 'synced'
+                 ? `تمت المزامنة مع الإدارة — العلامة الحالية: ${existingSub.grade ?? 'قيد التقييم'} / ${item.maxScore}`
+                 : 'محفوظ محلياً (بانتظار الإنترنت للمزامنة مع لوحة الإدارة)'}
+             </div>`
+          : '';
+
+        bodyHtml += `
+          <div class="interactive-box">
+            <div style="font-weight: 700; font-size: 13px; margin-bottom: 6px;">تسليم النشاط (يعمل بدون إنترنت ويُزامن تلقائياً عند الاتصال):</div>
+            <input type="text" id="assign-link-${item.id}" class="m-input" style="width: 100%; margin-bottom: 6px;" placeholder="رابط Google Drive أو اسم الملف المسلم..." value="${escapeAttr(defaultLink)}" />
+            <textarea id="assign-notes-${item.id}" class="m-textarea" rows="2" style="width: 100%; margin-bottom: 8px;" placeholder="ملاحظات إضافية حول التسليم...">${escapeHtml(defaultNotes)}</textarea>
+            <button class="btn-primary" onclick="submitActivity('${course.id}', '${item.id}', '${escapeJs(item.title)}', ${item.maxScore || 25})">
+              ${state.isOnline ? 'حفظ ومزامنة التسليم' : 'حفظ التسليم بدون إنترنت'}
+            </button>
+            ${statusBanner}
+          </div>
+        `;
+      }
+
+      if (item.type === 'quiz' && Array.isArray(item.questions)) {
+        const questionsHtml = item.questions.map((qObj, qIdx) => {
+          const picked = existingSub && Array.isArray(existingSub.answers) ? existingSub.answers[qIdx] : null;
+          return `
+            <div class="quiz-q">
+              <div class="quiz-q-title">${qIdx + 1}. ${escapeHtml(qObj.q)}</div>
+              ${qObj.options.map((optText, oIdx) => `
+                <label class="quiz-opt">
+                  <input type="radio" name="q-${item.id}-${qIdx}" value="${oIdx}" ${picked === oIdx ? 'checked' : ''} />
+                  <span>${escapeHtml(optText)}</span>
+                </label>
+              `).join('')}
+            </div>
+          `;
+        }).join('');
+
+        const statusBanner = existingSub
+          ? `<div class="status-banner ${existingSub.status === 'synced' ? 'status-synced' : 'status-pending'}">
+               النتيجة المسجلة: ${existingSub.grade} / ${item.maxScore} — ${existingSub.status === 'synced' ? 'تمت المزامنة مع الإدارة' : 'محفوظ أوفلاين بانتظار المزامنة'}
+             </div>`
+          : '';
+
+        bodyHtml += `
+          <div class="interactive-box">
+            <div style="font-weight: 700; font-size: 13px; margin-bottom: 8px;">أسئلة الاختبار (الدرجة الكاملة: ${item.maxScore}):</div>
+            ${questionsHtml}
+            <button class="btn-primary" onclick="submitQuiz('${course.id}', '${item.id}', '${escapeJs(item.title)}', ${item.maxScore || 20})">
+              ${state.isOnline ? 'تسليم الاختبار وحساب العلامة' : 'تسليم الاختبار بدون إنترنت'}
+            </button>
+            ${statusBanner}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="cm-item">
+          <div class="cm-title-row">
+            <span class="cm-link">
+              <span class="cm-icon ${iconClass}">${iconGlyph}</span>
+              <span>${escapeHtml(item.title)}</span>
+            </span>
+            <button class="btn-secondary" onclick="toggleCompletedItem('${item.id}')">
+              ${isDone ? '✓ مكتمل' : 'تحديد كمكتمل'}
+            </button>
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    function submitActivity(courseId, itemId, itemTitle, maxScore) {
+      const linkVal = (document.getElementById(`assign-link-${itemId}`)?.value || '').trim();
+      const notesVal = (document.getElementById(`assign-notes-${itemId}`)?.value || '').trim();
+
+      if (!linkVal && !notesVal) {
+        showToast('يرجى إدخال رابط التسليم أو ملاحظة قبل الحفظ');
+        return;
+      }
+
+      upsertSubmission({
+        id: `sub-${courseId}-${itemId}-${state.studentName}`,
+        studentName: state.studentName,
+        courseId,
+        courseTitle: getCourseTitleById(courseId),
+        itemId,
+        itemTitle,
+        kind: 'نشاط عملي',
+        answer: linkVal || 'تم إرفاق ملاحظة نصية',
+        notes: notesVal,
+        maxScore,
+        grade: existingGradeOrNull(itemId),
+        adminNote: existingAdminNote(itemId),
+        status: state.isOnline ? 'synced' : 'pending',
+        submittedAt: new Date().toLocaleString('ar-EG'),
+        syncedAt: state.isOnline ? new Date().toLocaleString('ar-EG') : null
       });
+
+      if (!state.completedItems.includes(itemId)) {
+        state.completedItems.push(itemId);
+      }
+      saveState();
+      showToast(state.isOnline ? 'تم تسليم النشاط ومزامنته مع الإدارة' : 'تم حفظ النشاط بدون إنترنت وسيُزامن تلقائياً عند الاتصال');
+      renderCourseDetail(courseId);
     }
-    if(r.stat === "تنبيه بيانات" && !notes.some(x => x.t.includes(r.name))){
-      notes.push({
-        t:"سجل يحتاج اعتماد: " + r.name,
-        d:"حالة القيد الحالية: تنبيه بيانات",
-        b:"اعتماد كـ نشط",
-        fn:() => {rows[i].stat = "نشط";}
+
+    function submitQuiz(courseId, itemId, itemTitle, maxScore) {
+      const course = COURSES_DATA.find(c => c.id === courseId);
+      let quizItem = null;
+      for (const w of (course?.weeks || [])) {
+        const found = (w.items || []).find(it => it.id === itemId);
+        if (found) {
+          quizItem = found;
+          break;
+        }
+      }
+      if (!quizItem || !Array.isArray(quizItem.questions)) return;
+
+      const selectedAnswers = [];
+      let correctCount = 0;
+
+      for (let i = 0; i < quizItem.questions.length; i++) {
+        const checked = document.querySelector(`input[name="q-${itemId}-${i}"]:checked`);
+        if (!checked) {
+          showToast(`يرجى الإجابة عن السؤال رقم (${i + 1}) أولاً`);
+          return;
+        }
+        const ansIdx = parseInt(checked.value, 10);
+        selectedAnswers.push(ansIdx);
+        if (ansIdx === quizItem.questions[i].correct) {
+          correctCount++;
+        }
+      }
+
+      const calculatedGrade = Math.round((correctCount / quizItem.questions.length) * maxScore);
+
+      upsertSubmission({
+        id: `sub-${courseId}-${itemId}-${state.studentName}`,
+        studentName: state.studentName,
+        courseId,
+        courseTitle: getCourseTitleById(courseId),
+        itemId,
+        itemTitle,
+        kind: 'اختبار',
+        answer: `إجابات صحيحة: ${correctCount} من ${quizItem.questions.length}`,
+        notes: '',
+        answers: selectedAnswers,
+        maxScore,
+        grade: calculatedGrade,
+        adminNote: existingAdminNote(itemId),
+        status: state.isOnline ? 'synced' : 'pending',
+        submittedAt: new Date().toLocaleString('ar-EG'),
+        syncedAt: state.isOnline ? new Date().toLocaleString('ar-EG') : null
       });
+
+      if (!state.completedItems.includes(itemId)) {
+        state.completedItems.push(itemId);
+      }
+      saveState();
+      showToast(`تم تسليم الاختبار (${calculatedGrade}/${maxScore}) ${state.isOnline ? 'ومزامنته' : 'وحفظه أوفلاين'}`);
+      renderCourseDetail(courseId);
     }
-  });
-}
 
-function tag(s){
-  if(s === "نشط") return '<span class="tag ok">نشط</span>';
-  if(s === "تنبيه بيانات") return '<span class="tag err">تنبيه بيانات</span>';
-  return '<span class="tag warn">قيد المراجعة</span>';
-}
+    function existingGradeOrNull(itemId) {
+      const prev = state.submissions.find(s => s.itemId === itemId && s.studentName === state.studentName);
+      return prev ? prev.grade : null;
+    }
 
-function drawHome(){
-  checkData();
-  const tot = rows.length;
-  const act = rows.filter(x => x.stat === "نشط").length;
-  const fams = new Set(rows.map(x => x.fam).filter(Boolean));
-  const avg = fams.size ? (tot / fams.size).toFixed(1) : "0.0";
-  const qual = Math.max(50, 100 - notes.length * 10);
+    function existingAdminNote(itemId) {
+      const prev = state.submissions.find(s => s.itemId === itemId && s.studentName === state.studentName);
+      return prev ? (prev.adminNote || '') : '';
+    }
 
-  document.getElementById("k-tot").textContent = tot;
-  document.getElementById("k-act").textContent = act + " نشط";
-  document.getElementById("k-fam").textContent = fams.size;
-  document.getElementById("k-avg").textContent = avg;
-  document.getElementById("k-qual").textContent = qual + "%";
-  document.getElementById("k-err").textContent = notes.length;
+    function upsertSubmission(entry) {
+      const idx = state.submissions.findIndex(s => s.id === entry.id);
+      if (idx >= 0) {
+        state.submissions[idx] = entry;
+      } else {
+        state.submissions.unshift(entry);
+      }
+    }
 
-  document.getElementById("cnt-all").textContent = tot;
-  document.getElementById("cnt-err").textContent = notes.length;
-  document.getElementById("db-num").textContent = tot + " سجل";
+    function syncPendingSubmissions() {
+      if (!state.isOnline) {
+        showToast('أنت حالياً في وضع بدون إنترنت — فعّل الاتصال أولاً للمزامنة');
+        return;
+      }
+      let syncedNow = 0;
+      const nowStr = new Date().toLocaleString('ar-EG');
+      state.submissions = state.submissions.map(sub => {
+        if (sub.status === 'pending') {
+          syncedNow++;
+          return { ...sub, status: 'synced', syncedAt: nowStr };
+        }
+        return sub;
+      });
+      state.lastSyncAt = nowStr;
+      saveState();
+      if (syncedNow > 0) {
+        showToast(`تمت مزامنة ${syncedNow} تسليم وعلامة مع لوحة الإدارة`);
+      } else {
+        showToast('جميع التسليمات والعلامات متزامنة بالفعل');
+      }
+      if (document.getElementById('courseDetailView').style.display !== 'none') {
+        renderCourseDetail(state.selectedCourseId);
+      }
+      if (document.getElementById('adminView').style.display !== 'none') {
+        renderAdminView();
+      }
+    }
 
-  const cMap = {};
-  rows.forEach(x => {cMap[x.city] = (cMap[x.city] || 0) + 1;});
-  document.getElementById("bars-city").innerHTML = Object.entries(cMap).map(([k,v]) => {
-    const p = tot ? Math.round(v / tot * 100) : 0;
-    return '<div class="bar"><div class="bar-top"><span>' + k + '</span><span>' + v + ' (' + p + '%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:' + p + '%"></div></div></div>';
-  }).join("");
+    function renderAdminView() {
+      const courseFilterEl = document.getElementById('adminCourseFilter');
+      const currentCourseFilter = courseFilterEl.value;
+      courseFilterEl.innerHTML = `<option value="all">جميع المقررات</option>` + COURSES_DATA.map(c =>
+        `<option value="${c.id}" ${currentCourseFilter === c.id ? 'selected' : ''}>${escapeHtml(c.title)}</option>`
+      ).join('');
 
-  const sMap = {};
-  rows.forEach(x => {sMap[x.stat] = (sMap[x.stat] || 0) + 1;});
-  document.getElementById("bars-stat").innerHTML = Object.entries(sMap).map(([k,v]) => {
-    const p = tot ? Math.round(v / tot * 100) : 0;
-    return '<div class="bar"><div class="bar-top"><span>' + k + '</span><span>' + v + ' (' + p + '%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:' + p + '%"></div></div></div>';
-  }).join("");
+      document.getElementById('lastSyncLabel').textContent = state.lastSyncAt
+        ? `آخر مزامنة: ${state.lastSyncAt}`
+        : 'آخر مزامنة: لم تتم بعد';
 
-  document.getElementById("tb-recent").innerHTML = rows.slice(0,5).map(x =>
-    '<tr><td><strong>' + x.nid + '</strong></td><td>' + x.name + '</td><td>' + x.fam + '</td><td>' + x.city + '</td><td>' + tag(x.stat) + '</td></tr>'
-  ).join("");
-}
+      const totalSubs = state.submissions.length;
+      const pendingSubs = state.submissions.filter(s => s.status === 'pending').length;
+      const syncedSubs = state.submissions.filter(s => s.status === 'synced').length;
+      const gradedList = state.submissions.filter(s => typeof s.grade === 'number' && !Number.isNaN(s.grade));
+      const avgPct = gradedList.length > 0
+        ? Math.round(gradedList.reduce((sum, s) => sum + ((s.grade / (s.maxScore || 20)) * 100), 0) / gradedList.length)
+        : 0;
 
-function drawList(){
-  const q = document.getElementById("inp-q").value.trim().toLowerCase();
-  const fc = document.getElementById("sel-city").value;
-  const fs = document.getElementById("sel-stat").value;
+      document.getElementById('adminStatsGrid').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">إجمالي التسليمات والاختبارات</div>
+          <div class="stat-value">${totalSubs}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">معلّق بانتظار المزامنة</div>
+          <div class="stat-value" style="color: var(--warn-text);">${pendingSubs}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">متزامن مع الإدارة</div>
+          <div class="stat-value" style="color: var(--success-text);">${syncedSubs}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">متوسط العلامات</div>
+          <div class="stat-value">${avgPct}%</div>
+        </div>
+      `;
 
-  const list = rows.map((r,i) => ({r,i})).filter(({r}) => {
-    if(fc && r.city !== fc) return false;
-    if(fs && r.stat !== fs) return false;
-    if(q && !(r.name + " " + r.nid + " " + r.fam + " " + r.adr).toLowerCase().includes(q)) return false;
-    return true;
-  });
+      renderAdminTable();
+    }
 
-  document.getElementById("tb-all").innerHTML = list.length ? list.map(({r,i}) =>
-    '<tr><td><strong>' + r.nid + '</strong></td><td>' + r.name + '</td><td>' + r.dob + '</td><td>' + r.mar + '</td><td>' + r.fam + ' (' + (r.fsz||1) + ')</td><td>' + r.city + ' - ' + r.adr + '</td><td>' + tag(r.stat) + '</td><td><button class="btn sm" onclick="editRow(' + i + ')">تعديل</button> <button class="btn sm del" onclick="delRow(' + i + ')">حذف</button></td></tr>'
-  ).join("") : '<tr><td colspan="8" style="text-align:center;color:var(--muted)">لا توجد نتائج</td></tr>';
-}
+    function renderAdminTable() {
+      const cFilter = document.getElementById('adminCourseFilter').value;
+      const sFilter = document.getElementById('adminStatusFilter').value;
 
-function drawCheck(){
-  checkData();
-  const el = document.getElementById("box-notes");
-  if(!notes.length){
-    el.innerHTML = '<div style="padding:12px;color:var(--ok-tx);font-weight:700">✓ جميع السجلات سليمة ومتناسقة.</div>';
-    return;
-  }
-  el.innerHTML = notes.map((n,k) =>
-    '<div class="note-row"><div><div style="font-weight:700">' + n.t + '</div><div style="font-size:.78rem;color:var(--muted)">' + n.d + '</div></div><button class="btn soft sm" onclick="fixNote(' + k + ')">' + n.b + '</button></div>'
-  ).join("");
-}
+      const filtered = state.submissions.filter(sub => {
+        if (cFilter !== 'all' && sub.courseId !== cFilter) return false;
+        if (sFilter !== 'all' && sub.status !== sFilter) return false;
+        return true;
+      });
 
-function fixNote(k){
-  if(notes[k]){notes[k].fn(); saveRows(); refresh(); msg("تم التصحيح");}
-}
+      const tbody = document.getElementById('adminSubmissionsBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 18px; color: var(--text-muted);">لا توجد تسليمات أو علامات مسجلة حتى الآن. جرّب حل اختبار أو تسليم نشاط في أي مقرر.</td></tr>`;
+        return;
+      }
 
-function delRow(i){
-  rows.splice(i,1); saveRows(); refresh(); msg("تم حذف السجل");
-}
+      tbody.innerHTML = filtered.map(sub => {
+        const statusBadge = sub.status === 'synced'
+          ? `<span class="pill-tag pill-synced">متزامن</span>`
+          : `<span class="pill-tag pill-pending">معلّق أوفلاين</span>`;
 
-function openDlg(i){
-  document.getElementById("idx").value = String(i);
-  if(i >= 0 && rows[i]){
-    const r = rows[i];
-    document.getElementById("dlg-title").textContent = "تعديل سجل";
-    document.getElementById("in-nid").value = r.nid;
-    document.getElementById("in-name").value = r.name;
-    document.getElementById("in-dob").value = r.dob;
-    document.getElementById("in-mar").value = r.mar;
-    document.getElementById("in-fam").value = r.fam;
-    document.getElementById("in-fsz").value = r.fsz || 1;
-    document.getElementById("in-city").value = r.city;
-    document.getElementById("in-stat").value = r.stat;
-    document.getElementById("in-adr").value = r.adr;
-  } else {
-    document.getElementById("dlg-title").textContent = "إضافة سجل جديد";
-    document.getElementById("frm").reset();
-    document.getElementById("in-fsz").value = "4";
-  }
-  document.getElementById("modal").classList.add("open");
-}
+        return `
+          <tr>
+            <td><strong>${escapeHtml(sub.studentName)}</strong><div style="font-size:11px;color:var(--text-muted);">${escapeHtml(sub.submittedAt || '')}</div></td>
+            <td>${escapeHtml(sub.courseTitle)}</td>
+            <td><strong>${escapeHtml(sub.itemTitle)}</strong><div style="font-size:11px;color:var(--text-muted);">${escapeHtml(sub.kind)}</div></td>
+            <td>
+              <div>${escapeHtml(sub.answer || '')}</div>
+              ${sub.notes ? `<div style="font-size:11px;color:#4b5563;">ملاحظة الطالب: ${escapeHtml(sub.notes)}</div>` : ''}
+            </td>
+            <td>${statusBadge}</td>
+            <td>
+              <input type="number" min="0" max="${sub.maxScore || 100}" id="grade-in-${sub.id}" class="grade-input" value="${sub.grade ?? ''}" />
+              <span style="font-size:11px;color:var(--text-muted);">/ ${sub.maxScore || 20}</span>
+            </td>
+            <td>
+              <input type="text" id="note-in-${sub.id}" class="m-input" style="width: 140px;" placeholder="ملاحظة..." value="${escapeAttr(sub.adminNote || '')}" />
+            </td>
+            <td>
+              <button class="btn-primary" style="padding: 5px 10px; font-size: 12px;" onclick="saveAdminGrade('${sub.id}')">حفظ</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
 
-function editRow(i){openDlg(i);}
-function closeDlg(){document.getElementById("modal").classList.remove("open");}
+    function saveAdminGrade(subId) {
+      const idx = state.submissions.findIndex(s => s.id === subId);
+      if (idx < 0) return;
 
-document.getElementById("frm").addEventListener("submit", e => {
-  e.preventDefault();
-  const i = parseInt(document.getElementById("idx").value, 10);
-  const item = {
-    nid:document.getElementById("in-nid").value.trim(),
-    name:document.getElementById("in-name").value.trim(),
-    dob:document.getElementById("in-dob").value,
-    mar:document.getElementById("in-mar").value,
-    fam:document.getElementById("in-fam").value.trim().toUpperCase(),
-    fsz:parseInt(document.getElementById("in-fsz").value, 10) || 1,
-    city:document.getElementById("in-city").value,
-    stat:document.getElementById("in-stat").value,
-    adr:document.getElementById("in-adr").value.trim()
-  };
-  if(i >= 0 && rows[i]) rows[i] = item; else rows.unshift(item);
-  saveRows(); closeDlg(); refresh(); msg("تم حفظ السجل");
-});
+      const rawGrade = document.getElementById(`grade-in-${subId}`)?.value;
+      const noteVal = (document.getElementById(`note-in-${subId}`)?.value || '').trim();
+      const parsedGrade = rawGrade === '' ? null : Number(rawGrade);
 
-function fillDocs(){
-  const s = document.getElementById("d-who");
-  const v = s.value;
-  s.innerHTML = rows.map((r,i) => '<option value="' + i + '">' + r.name + ' (' + r.nid + ')</option>').join("");
-  if(v && rows[v]) s.value = v;
-  drawDoc();
-}
+      state.submissions[idx] = {
+        ...state.submissions[idx],
+        grade: parsedGrade,
+        adminNote: noteVal,
+        status: state.isOnline ? 'synced' : state.submissions[idx].status,
+        syncedAt: state.isOnline ? new Date().toLocaleString('ar-EG') : state.submissions[idx].syncedAt
+      };
 
-function drawDoc(){
-  const i = parseInt(document.getElementById("d-who").value || "0", 10);
-  const r = rows[i] || rows[0];
-  document.getElementById("v-type").textContent = document.getElementById("d-type").value;
-  document.getElementById("v-off").textContent = document.getElementById("d-off").value;
-  document.getElementById("v-pur").textContent = document.getElementById("d-pur").value;
-  document.getElementById("v-dt").textContent = new Date().toISOString().slice(0,10);
-  if(r){
-    document.getElementById("v-name").textContent = r.name;
-    document.getElementById("v-nid").textContent = r.nid;
-    document.getElementById("v-dob").textContent = r.dob;
-    document.getElementById("v-mar").textContent = r.mar;
-    document.getElementById("v-fam").textContent = r.fam + " (" + (r.fsz||1) + ")";
-    document.getElementById("v-adr").textContent = r.city + " - " + r.adr;
-  }
-}
+      saveState();
+      showToast('تم حفظ العلامة والملاحظة في لوحة الإدارة');
+      renderAdminView();
+    }
 
-const TITLES = {
-  home:["نظرة عامة","ملخص السجلات والأسر وحالة البيانات"],
-  list:["السجلات","إدارة بيانات المواطنين والأسر"],
-  check:["مراجعة البيانات","فحص اكتمال وتناسق السجلات"],
-  docs:["الوثائق","توليد وطباعة الإفادات الرسمية"],
-  db:["قاعدة البيانات","التخزين المحلي والمزامنة مع Supabase"]
-};
+    function exportGradesCSV() {
+      const headers = ['الطالب', 'المقرر', 'العنصر', 'النوع', 'الإجابة/التسليم', 'العلامة', 'الدرجة الكاملة', 'الحالة', 'ملاحظة الإدارة'];
+      const rows = state.submissions.map(s => [
+        s.studentName,
+        s.courseTitle,
+        s.itemTitle,
+        s.kind,
+        s.answer || '',
+        s.grade ?? '',
+        s.maxScore ?? '',
+        s.status === 'synced' ? 'متزامن' : 'معلّق',
+        s.adminNote || ''
+      ]);
 
-function go(tab){
-  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "pg-" + tab));
-  if(TITLES[tab]){
-    document.getElementById("head-title").textContent = TITLES[tab][0];
-    document.getElementById("head-sub").textContent = TITLES[tab][1];
-  }
-  document.getElementById("nav").classList.remove("open");
-}
+      const csvContent = '﻿' + [headers, ...rows]
+        .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('
+');
 
-document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => go(b.dataset.tab)));
-document.getElementById("btn-go-list").addEventListener("click", () => go("list"));
-document.getElementById("btn-go-check").addEventListener("click", () => {go("check"); drawCheck();});
-document.getElementById("btn-burger").addEventListener("click", () => document.getElementById("nav").classList.toggle("open"));
-document.getElementById("btn-new").addEventListener("click", () => openDlg(-1));
-document.getElementById("btn-new-2").addEventListener("click", () => openDlg(-1));
-document.getElementById("btn-x").addEventListener("click", closeDlg);
-document.getElementById("btn-no").addEventListener("click", closeDlg);
-document.getElementById("btn-recheck").addEventListener("click", () => {drawCheck(); msg("تم تحديث الفحص");});
-document.getElementById("inp-q").addEventListener("input", drawList);
-document.getElementById("sel-city").addEventListener("change", drawList);
-document.getElementById("sel-stat").addEventListener("change", drawList);
-["d-who","d-type","d-off","d-pur"].forEach(id => document.getElementById(id).addEventListener("change", drawDoc));
-document.getElementById("btn-print").addEventListener("click", () => window.print());
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'alaqsa-grades-report.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف العلامات CSV');
+    }
 
-document.getElementById("btn-cfg-save").addEventListener("click", () => {
-  cfg = {
-    url:document.getElementById("cfg-url").value.trim(),
-    key:document.getElementById("cfg-key").value.trim(),
-    tbl:document.getElementById("cfg-tbl").value.trim() || "citizens",
-    on:document.getElementById("cfg-on").value === "1"
-  };
-  try{localStorage.setItem(K_CFG, JSON.stringify(cfg));}catch(e){}
-  syncBadge(); msg("تم حفظ الإعدادات");
-});
-document.getElementById("btn-cfg-pull").addEventListener("click", pullSb);
-document.getElementById("btn-cfg-push").addEventListener("click", pushSb);
+    function openHelpInfo() {
+      showToast('يعمل الموقع بدون إنترنت عبر التخزين المحلي ويُزامن التسليمات والعلامات مع لوحة الإدارة تلقائياً عند توفر الاتصال.');
+    }
 
-document.getElementById("btn-json").addEventListener("click", () => {
-  const b = new Blob([JSON.stringify(rows, null, 2)], {type:"application/json"});
-  const u = URL.createObjectURL(b);
-  const a = document.createElement("a"); a.href = u; a.download = "citizens.json"; a.click();
-  URL.revokeObjectURL(u);
-});
+    function getCourseTitleById(id) {
+      return COURSES_DATA.find(c => c.id === id)?.title || id;
+    }
 
-document.getElementById("btn-demo").addEventListener("click", () => {
-  rows = SEED.map(x => Object.assign({}, x));
-  saveRows(); refresh(); msg("تم تحميل البيانات التجريبية");
-});
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
-function refresh(){
-  drawHome(); drawList(); drawCheck(); fillDocs();
-}
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
 
-loadCfg();
-loadRows();
-refresh();
-if(cfg.on && cfg.url && cfg.key) pullSb();
-</script>
+    function escapeJs(str) {
+      return String(str ?? '').replace(/\/g, '\\').replace(/'/g, "\'");
+    }
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.dropdown-menu.open').forEach(m => m.classList.remove('open'));
+    });
+
+    window.addEventListener('online', () => {
+      state.isOnline = true;
+      saveState();
+      syncPendingSubmissions();
+    });
+
+    window.addEventListener('offline', () => {
+      state.isOnline = false;
+      saveState();
+      showToast('انقطع الاتصال بالإنترنت — استمر بالعمل محلياً دون فقدان بياناتك');
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      state.isOnline = navigator.onLine !== false;
+      updateHeaderStatus();
+      renderCourses();
+    });
+  </script>
 </body>
-</html>
+  </html>
