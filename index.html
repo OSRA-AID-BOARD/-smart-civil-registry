@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مقرراتي الدراسية - جامعة الأقصى</title>
+  <title>مقرراتي الدراسية - جامعة الأقصى (نظام متعدد الأدوار وأوفلاين)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-page: #f4f5f7;
@@ -22,19 +23,17 @@
       --accent-blue: #0b63ce;
       --badge-current: #1d70b8;
       --warn-bg: #fff8e6;
-      --warn-border: #f59e0b;
       --warn-text: #92400e;
       --success-bg: #ecfdf5;
-      --success-border: #10b981;
       --success-text: #065f46;
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
       --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
       --radius-sm: 6px;
       --radius-md: 8px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -43,10 +42,9 @@
       background-color: var(--bg-page);
       color: var(--text-main);
       line-height: 1.65;
-      font-size: 15px;
+      font-size: 14.5px;
     }
 
-    /* Top Navbar matching mobile Moodle screenshot */
     .topbar {
       background: #ffffff;
       border-bottom: 1px solid var(--border-light);
@@ -57,7 +55,7 @@
     }
 
     .topbar-inner {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 6px 14px;
       display: flex;
@@ -70,7 +68,7 @@
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
@@ -88,24 +86,13 @@
       border-radius: var(--radius-sm);
       font-family: inherit;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       color: #374151;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .nav-btn:hover {
-      background: var(--bg-subtle);
-      color: var(--accent-teal);
-    }
-
-    .nav-btn.active {
-      color: var(--accent-teal);
-      background: var(--accent-teal-soft);
-    }
+    .nav-btn:hover { background: var(--bg-subtle); color: var(--accent-teal); }
+    .nav-btn.active { color: var(--accent-teal); background: var(--accent-teal-soft); }
 
     .uni-logo {
       display: flex;
@@ -115,25 +102,9 @@
       user-select: none;
     }
 
-    .uni-logo-text {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      line-height: 1.15;
-    }
-
-    .uni-logo-ar {
-      font-size: 12px;
-      font-weight: 800;
-      color: #14532d;
-    }
-
-    .uni-logo-en {
-      font-size: 9px;
-      font-weight: 700;
-      color: #374151;
-      letter-spacing: 0.4px;
-    }
+    .uni-logo-text { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+    .uni-logo-ar { font-size: 12px; font-weight: 800; color: #14532d; }
+    .uni-logo-en { font-size: 9px; font-weight: 700; color: #374151; letter-spacing: 0.4px; }
 
     .topbar-actions {
       display: flex;
@@ -156,24 +127,9 @@
       font-family: inherit;
     }
 
-    .net-pill.online {
-      background: var(--success-bg);
-      border-color: #a7f3d0;
-      color: var(--success-text);
-    }
-
-    .net-pill.offline {
-      background: var(--warn-bg);
-      border-color: #fcd34d;
-      color: var(--warn-text);
-    }
-
-    .net-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-    }
+    .net-pill.online { background: var(--success-bg); border-color: #a7f3d0; color: var(--success-text); }
+    .net-pill.offline { background: var(--warn-bg); border-color: #fcd34d; color: var(--warn-text); }
+    .net-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 
     .sync-btn {
       background: var(--accent-teal);
@@ -190,9 +146,7 @@
       gap: 5px;
     }
 
-    .sync-btn:hover {
-      background: var(--accent-teal-hover);
-    }
+    .sync-btn:hover { background: var(--accent-teal-hover); }
 
     .badge-count {
       background: #ef4444;
@@ -203,24 +157,34 @@
       font-weight: 800;
     }
 
-    .user-avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: #e5e7eb;
-      color: #374151;
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 3px 10px 3px 4px;
       font-size: 12px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-teal);
+      color: #ffffff;
+      font-size: 11px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid #d1d5db;
-      cursor: pointer;
     }
 
-    /* Main Container */
     .container {
-      max-width: 980px;
+      max-width: 1080px;
       margin: 16px auto 48px;
       padding: 0 14px;
     }
@@ -229,241 +193,75 @@
       background: var(--bg-card);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-md);
-      padding: 18px 18px 22px;
+      padding: 18px;
       box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
     }
 
-    .page-title {
-      margin: 0 0 4px;
-      font-size: 21px;
-      font-weight: 800;
-      color: #1f2937;
+    /* Login Gate */
+    .login-box {
+      max-width: 480px;
+      margin: 26px auto;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
 
-    .greeting {
-      margin: 0 0 14px;
-      font-size: 14px;
-      font-weight: 600;
-      color: #374151;
-    }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: #374151; }
 
-    .section-heading {
-      margin: 0 0 12px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #374151;
-    }
-
-    /* Moodle Filter / Search / Sort Toolbar */
-    .moodle-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .m-select,
-    .m-input,
-    .m-textarea {
+    .m-select, .m-input, .m-textarea {
+      width: 100%;
       font-family: inherit;
       font-size: 13px;
       border: 1px solid #ced4da;
       border-radius: var(--radius-sm);
       background: #ffffff;
       color: var(--text-main);
-      padding: 6px 10px;
+      padding: 7px 10px;
       outline: none;
     }
 
-    .m-select:focus,
-    .m-input:focus,
-    .m-textarea:focus {
+    .m-input.inline-w, .m-select.inline-w { width: auto; }
+
+    .m-select:focus, .m-input:focus, .m-textarea:focus {
       border-color: var(--accent-teal);
       box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.12);
     }
 
-    .m-input.search-grow {
-      flex: 1 1 180px;
-      min-width: 150px;
-    }
+    .page-title { margin: 0 0 4px; font-size: 20px; font-weight: 800; color: #1f2937; }
+    .greeting { margin: 0 0 12px; font-size: 13.5px; font-weight: 600; color: #374151; }
+    .section-heading { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: #374151; }
 
-    /* Courses List matching mobile screenshot */
-    .course-list {
-      display: flex;
-      flex-direction: column;
-    }
+    .moodle-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
+    .course-list { display: flex; flex-direction: column; }
     .course-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 13px 6px;
+      padding: 12px 6px;
       border-bottom: 1px solid var(--border-soft);
-      transition: background 0.12s ease;
     }
+    .course-row:first-child { border-top: 1px solid var(--border-soft); }
+    .course-row:hover { background: #fafafa; }
 
-    .course-row:first-child {
-      border-top: 1px solid var(--border-soft);
-    }
+    .course-row-main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; cursor: pointer; }
+    .course-thumb { width: 54px; height: 54px; border-radius: 6px; flex-shrink: 0; overflow: hidden; }
+    .course-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .course-link { color: var(--accent-teal); font-weight: 700; font-size: 14px; text-decoration: none; text-align: right; }
+    .course-link:hover { text-decoration: underline; color: var(--accent-teal-hover); }
+    .course-term { font-size: 12px; color: var(--text-muted); }
 
-    .course-row:hover {
-      background: #fafafa;
-    }
+    .course-mini-progress { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+    .mini-bar { width: 90px; height: 5px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .mini-bar-fill { height: 100%; background: var(--accent-teal); }
+    .mini-pct { font-size: 11px; font-weight: 700; color: #4b5563; }
 
-    .course-row-main {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex: 1;
-      min-width: 0;
-      cursor: pointer;
-    }
-
-    .course-thumb {
-      width: 56px;
-      height: 56px;
-      border-radius: 6px;
-      flex-shrink: 0;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .course-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .course-link {
-      color: var(--accent-teal);
-      font-weight: 700;
-      font-size: 14px;
-      text-decoration: none;
-      line-height: 1.4;
-      text-align: right;
-    }
-
-    .course-link:hover {
-      text-decoration: underline;
-      color: var(--accent-teal-hover);
-    }
-
-    .course-term {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    .course-mini-progress {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 3px;
-    }
-
-    .mini-bar {
-      width: 90px;
-      height: 5px;
-      background: #e5e7eb;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .mini-bar-fill {
-      height: 100%;
-      background: var(--accent-teal);
-      transition: width 0.25s ease;
-    }
-
-    .mini-pct {
-      font-size: 11px;
-      font-weight: 700;
-      color: #4b5563;
-    }
-
-    .course-row-actions {
-      position: relative;
-      flex-shrink: 0;
-    }
-
-    .dots-btn {
-      background: transparent;
-      border: none;
-      color: #6b7280;
-      font-size: 18px;
-      line-height: 1;
-      padding: 6px 8px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-    }
-
-    .dots-btn:hover {
-      background: var(--bg-subtle);
-      color: #111827;
-    }
-
-    .dropdown-menu {
-      position: absolute;
-      left: 0;
-      top: 100%;
-      min-width: 170px;
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-sm);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-      z-index: 40;
-      display: none;
-      padding: 4px 0;
-    }
-
-    .dropdown-menu.open {
-      display: block;
-    }
-
-    .dropdown-item {
-      width: 100%;
-      background: transparent;
-      border: none;
-      padding: 7px 12px;
-      text-align: right;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #374151;
-      cursor: pointer;
-      display: block;
-    }
-
-    .dropdown-item:hover {
-      background: var(--bg-subtle);
-      color: var(--accent-teal);
-    }
-
-    .list-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 10px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    /* Course Detail View matching weekly screenshot */
     .course-top-bar {
       display: flex;
       align-items: center;
@@ -487,215 +285,37 @@
       cursor: pointer;
     }
 
-    .back-btn:hover {
-      background: #e9ecef;
-    }
+    .weeks-stack { display: flex; flex-direction: column; gap: 10px; }
+    .week-card { background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); overflow: hidden; }
+    .week-header { padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; background: #ffffff; }
+    .week-header:hover { background: #f9fafb; }
+    .week-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .week-date { font-size: 14px; font-weight: 700; color: #1f2937; }
+    .badge-current-week { background: var(--badge-current); color: #ffffff; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+    .week-body { padding: 6px 14px 12px; border-top: 1px solid #f1f3f5; display: flex; flex-direction: column; gap: 10px; }
+    .week-card.collapsed .week-body { display: none; }
 
-    .course-detail-title {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--accent-teal);
-    }
+    .cm-item { padding: 9px 4px; border-bottom: 1px solid #f1f3f5; }
+    .cm-item:last-child { border-bottom: none; }
+    .cm-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .cm-link { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-teal); font-weight: 700; font-size: 13.5px; }
+    .cm-icon { width: 22px; height: 22px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+    .icon-doc { background: #e0f2fe; color: #0369a1; }
+    .icon-forum { background: #dcfce7; color: #15803d; }
+    .icon-url { background: #f3e8ff; color: #7e22ce; }
+    .icon-assign { background: #fce7f3; color: #be185d; }
+    .icon-quiz { background: #fef3c7; color: #b45309; }
 
-    .weeks-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .cm-summary { margin: 5px 28px 0 0; font-size: 13px; color: #374151; }
+    .cm-url-text { display: block; margin: 4px 28px 0 0; font-size: 11.5px; color: var(--accent-blue); word-break: break-all; direction: ltr; text-align: left; }
+    .due-text { margin: 4px 28px 0 0; font-size: 12px; font-weight: 700; color: #be185d; }
 
-    .week-card {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-    }
-
-    .week-header {
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      user-select: none;
-      background: #ffffff;
-    }
-
-    .week-header:hover {
-      background: #f9fafb;
-    }
-
-    .week-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .week-date {
-      font-size: 14px;
-      font-weight: 700;
-      color: #1f2937;
-    }
-
-    .badge-current-week {
-      background: var(--badge-current);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 1px 8px;
-      border-radius: 999px;
-    }
-
-    .week-chevron {
-      color: #6b7280;
-      font-size: 14px;
-      font-weight: 700;
-      transition: transform 0.2s ease;
-    }
-
-    .week-card.collapsed .week-chevron {
-      transform: rotate(90deg);
-    }
-
-    .week-body {
-      padding: 4px 16px 14px;
-      border-top: 1px solid #f1f3f5;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .week-card.collapsed .week-body {
-      display: none;
-    }
-
-    .cm-item {
-      padding: 10px 6px;
-      border-bottom: 1px solid #f1f3f5;
-    }
-
-    .cm-item:last-child {
-      border-bottom: none;
-      padding-bottom: 2px;
-    }
-
-    .cm-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .cm-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--accent-teal);
-      font-weight: 700;
-      font-size: 13.5px;
-      text-decoration: none;
-    }
-
-    .cm-icon {
-      width: 22px;
-      height: 22px;
-      border-radius: 4px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
-    .icon-doc {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-
-    .icon-forum {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .icon-url {
-      background: #f3e8ff;
-      color: #7e22ce;
-    }
-
-    .icon-assign {
-      background: #fce7f3;
-      color: #be185d;
-    }
-
-    .icon-quiz {
-      background: #fef3c7;
-      color: #b45309;
-    }
-
-    .cm-summary {
-      margin: 6px 30px 0 0;
-      font-size: 13px;
-      color: #374151;
-    }
-
-    .cm-url-text {
-      display: block;
-      margin: 4px 30px 0 0;
-      font-size: 11.5px;
-      color: var(--accent-blue);
-      word-break: break-all;
-      direction: ltr;
-      text-align: left;
-    }
-
-    .due-text {
-      margin: 4px 30px 0 0;
-      font-size: 12px;
-      font-weight: 700;
-      color: #be185d;
-    }
-
-    .spec-box {
-      margin: 8px 30px 0 0;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      font-size: 12.5px;
-      color: #374151;
-    }
-
-    .spec-box h5 {
-      margin: 8px 0 4px;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: #111827;
-    }
-
-    .spec-box h5:first-child {
-      margin-top: 0;
-    }
-
-    .spec-box ul,
-    .spec-box ol {
-      margin: 0;
-      padding-right: 18px;
-    }
-
-    .spec-box li {
-      margin-bottom: 3px;
-    }
-
-    /* Interactive Offline Activity & Quiz Panels */
     .interactive-box {
-      margin: 10px 30px 0 0;
+      margin: 8px 28px 0 0;
       background: #f0fdfa;
       border: 1px solid #99f6e4;
       border-radius: var(--radius-sm);
-      padding: 12px;
+      padding: 11px;
     }
 
     .btn-primary {
@@ -703,185 +323,67 @@
       color: #ffffff;
       border: none;
       border-radius: var(--radius-sm);
-      padding: 7px 14px;
+      padding: 6px 13px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
-
-    .btn-primary:hover {
-      background: var(--accent-teal-hover);
-    }
+    .btn-primary:hover { background: var(--accent-teal-hover); }
 
     .btn-secondary {
       background: #ffffff;
       color: #374151;
       border: 1px solid #cbd5e1;
       border-radius: var(--radius-sm);
-      padding: 6px 12px;
+      padding: 5px 11px;
       font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-secondary:hover {
-      background: #f8fafc;
-    }
-
-    .quiz-q {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-
-    .quiz-q-title {
-      font-weight: 700;
-      font-size: 13px;
-      margin-bottom: 6px;
-      color: #111827;
-    }
-
-    .quiz-opt {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
-      padding: 4px 0;
-      cursor: pointer;
-    }
-
-    .status-banner {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-
-    .status-pending {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border: 1px solid #fcd34d;
-    }
-
-    .status-synced {
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid #a7f3d0;
-    }
-
-    /* Admin View */
-    .admin-stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .stat-card {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-sm);
-      padding: 12px;
-    }
-
-    .stat-label {
       font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .stat-value {
-      font-size: 20px;
-      font-weight: 800;
-      color: #111827;
-      margin-top: 2px;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-sm);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-      background: #ffffff;
-    }
-
-    th,
-    td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border-soft);
-      text-align: right;
-      vertical-align: middle;
-    }
-
-    th {
-      background: var(--bg-subtle);
-      font-weight: 800;
-      color: #374151;
-    }
-
-    .grade-input {
-      width: 64px;
-      padding: 4px 6px;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      font-family: inherit;
-      font-size: 12.5px;
       font-weight: 700;
-      text-align: center;
-    }
-
-    .pill-tag {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .pill-pending {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-    }
-
-    .pill-synced {
-      background: var(--success-bg);
-      color: var(--success-text);
-    }
-
-    /* Floating help & toast */
-    .help-fab {
-      position: fixed;
-      bottom: 18px;
-      left: 18px;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: #e5e7eb;
-      color: #374151;
-      border: 1px solid #d1d5db;
-      font-size: 14px;
-      font-weight: 800;
       cursor: pointer;
-      z-index: 90;
     }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quiz-q { background: #ffffff; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); padding: 9px 11px; margin-bottom: 8px; }
+    .quiz-q-title { font-weight: 700; font-size: 13px; margin-bottom: 5px; }
+    .quiz-opt { display: flex; align-items: center; gap: 7px; font-size: 12.5px; padding: 3px 0; cursor: pointer; }
+
+    .status-banner { margin-top: 8px; padding: 7px 10px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 700; }
+    .status-pending { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #fcd34d; }
+    .status-synced { background: var(--success-bg); color: var(--success-text); border: 1px solid #a7f3d0; }
+
+    .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 11px; }
+    .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 19px; font-weight: 800; color: #111827; margin-top: 2px; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-light); border-radius: var(--radius-sm); margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #ffffff; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); text-align: right; vertical-align: middle; }
+    th { background: var(--bg-subtle); font-weight: 800; color: #374151; }
+
+    .grade-input { width: 62px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-family: inherit; font-weight: 700; text-align: center; }
+    .pill-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill-pending { background: var(--warn-bg); color: var(--warn-text); }
+    .pill-synced { background: var(--success-bg); color: var(--success-text); }
+
+    .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      bottom: 18px;
+      right: 18px;
       background: #1f2937;
       color: #ffffff;
       padding: 10px 14px;
@@ -895,24 +397,20 @@
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
+    .toast.show { opacity: 1; transform: translateY(0); }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    .demo-hint {
+      background: var(--bg-subtle);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #374151;
+      margin-top: 12px;
     }
 
     @media (max-width: 600px) {
-      .interactive-box,
-      .spec-box,
-      .cm-summary,
-      .cm-url-text,
-      .due-text {
-        margin-right: 0;
-      }
-      .course-thumb {
-        width: 50px;
-        height: 50px;
-      }
+      .interactive-box, .cm-summary, .cm-url-text, .due-text { margin-right: 0; }
     }
   </style>
 </head>
@@ -920,8 +418,8 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
-        <div class="uni-logo" onclick="navigateTo('courses')" title="العودة إلى مقرراتي الدراسية">
-          <svg width="26" height="32" viewBox="0 0 28 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <div class="uni-logo" onclick="handleLogoClick()">
+          <svg width="26" height="32" viewBox="0 0 28 34" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M14 2L25 7.5V17.5C25 24.8 20.3 30.2 14 32.5C7.7 30.2 3 24.8 3 17.5V7.5L14 2Z" fill="#15803d" stroke="#14532d" stroke-width="1.5"/>
             <path d="M8 14L14 11L20 14L14 17L8 14Z" fill="#facc15"/>
             <path d="M10.5 16V20.5C10.5 22 12 23 14 23C16 23 17.5 22 17.5 20.5V16" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
@@ -932,178 +430,269 @@
           </div>
         </div>
 
-        <nav class="nav-links" aria-label="التنقل الرئيسي">
-          <button class="nav-btn" id="navHomeBtn" onclick="navigateTo('courses')">الصفحة الرئيسية</button>
-          <button class="nav-btn" id="navAdminBtn" onclick="navigateTo('admin')">لوحة التحكم</button>
+        <nav class="nav-links" id="mainNav" style="display: none;">
           <button class="nav-btn active" id="navCoursesBtn" onclick="navigateTo('courses')">مقرراتي الدراسية</button>
+          <button class="nav-btn" id="navStaffBtn" onclick="navigateTo('staff')" style="display: none;">إدارة المقررات والعلامات</button>
         </nav>
       </div>
 
       <div class="topbar-actions">
-        <button class="net-pill online" id="netToggleBtn" onclick="toggleNetworkMode()" title="تبديل حالة الاتصال بالإنترنت لاختبار وضع الأوفلاين">
+        <button class="net-pill online" id="netToggleBtn" onclick="toggleNetworkMode()">
           <span class="net-dot"></span>
           <span id="netStatusLabel">متصل بالإنترنت</span>
         </button>
 
-        <button class="sync-btn" id="syncNowBtn" onclick="syncPendingSubmissions()" title="مزامنة التسليمات والعلامات مع الإدارة">
+        <button class="sync-btn" id="syncNowBtn" onclick="syncPendingSubmissions()">
           <span>مزامنة</span>
           <span class="badge-count" id="pendingBadge">0</span>
         </button>
 
-        <button class="user-avatar" id="userAvatarBtn" onclick="toggleRoleMode()" title="تبديل الدور بين الطالب (د) والإدارة (إ)">د</button>
+        <div id="sessionBar" style="display: none; align-items: center; gap: 6px;">
+          <span class="user-chip">
+            <span class="user-avatar" id="sessionAvatar">ط</span>
+            <span id="sessionLabel">الطالب</span>
+          </span>
+          <button class="btn-secondary" onclick="logoutSession()">خروج</button>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- VIEW 1: MY COURSES -->
-    <section id="coursesView" class="page-card">
-      <h1 class="page-title">مقرراتي الدراسية</h1>
-      <p class="greeting" id="greetingText">مرحباً، ديما! 👋</p>
+    <!-- LOGIN VIEW -->
+    <section id="loginView" class="login-box">
+      <h1 class="page-title" style="text-align: center;">دخول المنصة التعليمية</h1>
+      <p class="greeting" style="text-align: center; color: var(--text-muted);">
+        كل طالب يدخل بكلمته الخاصة ليرى مواده المسجلة فقط، والدكتور يدير مساقاته وعلاماتها، والإدارة تتحكم بكل شيء.
+      </p>
+
+      <div class="form-group">
+        <label class="form-label">اختر نوع الحساب</label>
+        <select id="loginRoleSelect" class="m-select" onchange="onLoginRoleChange()">
+          <option value="student">طالب (يرى المواد المسجل بها فقط)</option>
+          <option value="instructor">دكتور صاحب مساق (يدير مساقاته ويرى علاماتها فقط)</option>
+          <option value="admin">الإدارة العليا (صلاحية كاملة على جميع المواد والطلاب والدكاترة)</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="identifierGroup">
+        <label class="form-label" id="identifierLabel">الرقم الجامعي أو اسم المستخدم</label>
+        <input type="text" id="loginIdentifier" class="m-input" placeholder="مثال: 2026001" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">كلمة المرور الخاصة بك</label>
+        <input type="password" id="loginPassword" class="m-input" placeholder="أدخل كلمة المرور..." onkeydown="if(event.key==='Enter') performLogin()" />
+      </div>
+
+      <button class="btn-primary" style="width: 100%; padding: 9px;" onclick="performLogin()">دخول إلى المنصة</button>
+
+      <div class="demo-hint">
+        <strong>حسابات جاهزة للتجربة الفورية (وتستطيع إضافة 500+ طالب من لوحة الإدارة):</strong><br/>
+        • <strong>طالب 1 (ديما - 3 مواد):</strong> الرقم <code>2026001</code> — كلمة السر: <code>1234</code><br/>
+        • <strong>طالب 2 (أحمد - مادتان):</strong> الرقم <code>2026002</code> — كلمة السر: <code>1234</code><br/>
+        • <strong>دكتور (أ. مهند صبحي سعادة - تايبوغرافي):</strong> اسم الدخول <code>dr.mohannad</code> — كلمة السر: <code>doc123</code><br/>
+        • <strong>الإدارة العامة:</strong> اسم الدخول <code>admin</code> — كلمة السر: <code>admin123</code>
+      </div>
+    </section>
+
+    <!-- STUDENT / INSTRUCTOR COURSES LIST -->
+    <section id="coursesView" class="page-card" style="display: none;">
+      <h1 class="page-title" id="coursesPageTitle">مقرراتي الدراسية</h1>
+      <p class="greeting" id="greetingText"></p>
       <h2 class="section-heading">استعراض المقررات الدراسية</h2>
 
       <div class="moodle-controls">
         <div class="controls-row">
-          <select id="filterSelect" class="m-select" onchange="renderCourses()">
+          <select id="filterSelect" class="m-select inline-w" onchange="renderCourses()">
             <option value="all">الكل</option>
             <option value="inprogress">قيد التقدم</option>
             <option value="completed">مكتملة</option>
-            <option value="starred">المفضلة ★</option>
           </select>
-
-          <input type="text" id="searchInput" class="m-input search-grow" placeholder="بحث" oninput="renderCourses()" />
-        </div>
-
-        <div class="controls-row">
-          <select id="sortSelect" class="m-select" onchange="renderCourses()">
-            <option value="name">الفرز حسب اسم المقرر</option>
-            <option value="progress">الفرز حسب نسبة الإنجاز</option>
-          </select>
-
-          <select id="displaySelect" class="m-select" onchange="renderCourses()">
-            <option value="summary">الملخص</option>
-            <option value="compact">مختصر</option>
-          </select>
+          <input type="text" id="searchInput" class="m-input inline-w" style="flex: 1 1 200px;" placeholder="بحث في المقررات..." oninput="renderCourses()" />
         </div>
       </div>
 
       <div class="course-list" id="courseListContainer"></div>
-
-      <div class="list-footer">
-        <div id="coursesCountLabel"></div>
-        <div>
-          <span>عرض </span>
-          <select id="perPageSelect" class="m-select" onchange="renderCourses()">
-            <option value="12" selected>12</option>
-            <option value="6">6</option>
-            <option value="24">24</option>
-          </select>
-        </div>
-      </div>
     </section>
 
-    <!-- VIEW 2: COURSE DETAIL (WEEKLY MODULES + ACTIVITIES + QUIZZES) -->
+    <!-- COURSE DETAIL VIEW -->
     <section id="courseDetailView" class="page-card" style="display: none;">
       <div class="course-top-bar">
-        <button class="back-btn" onclick="navigateTo('courses')">← العودة إلى مقرراتي الدراسية</button>
-        <h2 class="course-detail-title" id="detailCourseTitle"></h2>
+        <button class="back-btn" onclick="navigateTo('courses')">← العودة إلى المقررات</button>
+        <h2 class="page-title" style="font-size: 17px; color: var(--accent-teal);" id="detailCourseTitle"></h2>
       </div>
+
+      <div id="instructorEditorPanel" class="interactive-box" style="margin: 0 0 14px; display: none;">
+        <div style="font-weight: 800; font-size: 13.5px; margin-bottom: 8px;">إضافة أسبوع أو نشاط أو اختبار جديد في هذا المساق (للدكتور والإدارة):</div>
+        <div class="controls-row" style="margin-bottom: 8px;">
+          <input type="text" id="newWeekLabelInput" class="m-input inline-w" style="min-width: 190px;" placeholder="عنوان الأسبوع (مثال: 19 ديسمبر - 25 ديسمبر)" />
+          <button class="btn-secondary" onclick="addWeekToCurrentCourse()">+ إضافة أسبوع</button>
+        </div>
+        <div class="controls-row" style="margin-bottom: 8px;">
+          <select id="newItemWeekSelect" class="m-select inline-w"></select>
+          <select id="newItemTypeSelect" class="m-select inline-w" onchange="toggleQuizBuilderFields()">
+            <option value="doc">محتوى / ملف تعليمي</option>
+            <option value="assign">نشاط عملي بتسليم</option>
+            <option value="quiz">اختبار متعدد الخيارات</option>
+          </select>
+          <input type="number" id="newItemScoreInput" class="m-input inline-w" style="width: 85px;" value="20" min="1" max="100" title="الدرجة" />
+        </div>
+        <input type="text" id="newItemTitleInput" class="m-input" style="margin-bottom: 6px;" placeholder="عنوان الدرس أو النشاط أو الاختبار..." />
+        <textarea id="newItemSummaryInput" class="m-textarea" rows="2" style="margin-bottom: 6px;" placeholder="وصف المحتوى أو تعليمات النشاط..."></textarea>
+
+        <div id="quizBuilderBox" style="display: none; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; margin-bottom: 8px;">
+          <div style="font-size: 12px; font-weight: 700; margin-bottom: 4px;">سؤال الاختبار:</div>
+          <input type="text" id="newQuizQuestionInput" class="m-input" style="margin-bottom: 6px;" placeholder="نص السؤال..." />
+          <div class="controls-row">
+            <input type="text" id="newQuizOpt0" class="m-input inline-w" style="flex:1;" placeholder="الخيار الأول (الصحيح)" />
+            <input type="text" id="newQuizOpt1" class="m-input inline-w" style="flex:1;" placeholder="الخيار الثاني" />
+            <input type="text" id="newQuizOpt2" class="m-input inline-w" style="flex:1;" placeholder="الخيار الثالث" />
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="addItemToCurrentCourse()">حفظ العنصر في المساق</button>
+      </div>
+
       <div class="weeks-stack" id="weeksContainer"></div>
     </section>
 
-    <!-- VIEW 3: ADMINISTRATION & GRADES SYNC -->
-    <section id="adminView" class="page-card" style="display: none;">
+    <!-- STAFF / ADMIN DASHBOARD (INSTRUCTOR = OWN COURSES ONLY | ADMIN = EVERYTHING) -->
+    <section id="staffView" class="page-card" style="display: none;">
       <div class="course-top-bar">
         <div>
-          <h1 class="page-title" style="margin-bottom: 2px;">لوحة الإدارة والعلامات والمزامنة</h1>
+          <h1 class="page-title" id="staffViewTitle">لوحة العلامات وإدارة المساقات</h1>
           <div class="course-term" id="lastSyncLabel">آخر مزامنة: لم تتم بعد</div>
         </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <div class="controls-row">
           <button class="sync-btn" onclick="syncPendingSubmissions()">مزامنة المعلّق الآن</button>
           <button class="btn-secondary" onclick="exportGradesCSV()">تصدير العلامات CSV</button>
-          <button class="back-btn" onclick="navigateTo('courses')">← مقرراتي</button>
         </div>
       </div>
 
-      <div class="admin-stats" id="adminStatsGrid"></div>
-
-      <div class="controls-row" style="margin-bottom: 12px;">
-        <select id="adminCourseFilter" class="m-select" onchange="renderAdminTable()">
-          <option value="all">جميع المقررات</option>
-        </select>
-        <select id="adminStatusFilter" class="m-select" onchange="renderAdminTable()">
-          <option value="all">جميع الحالات</option>
-          <option value="pending">بانتظار المزامنة (أوفلاين)</option>
-          <option value="synced">تمت المزامنة مع الإدارة</option>
-        </select>
+      <div class="sub-tabs" id="staffSubTabs">
+        <button class="btn-primary" id="tabGradesBtn" onclick="switchStaffTab('grades')">العلامات والتسليمات</button>
+        <button class="btn-secondary" id="tabStudentsBtn" onclick="switchStaffTab('students')" style="display: none;">الطلاب وكلمات المرور (500+)</button>
+        <button class="btn-secondary" id="tabCoursesMgmtBtn" onclick="switchStaffTab('courses_mgmt')" style="display: none;">المواد والدكاترة</button>
       </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>الطالب</th>
-              <th>المقرر</th>
-              <th>النشاط / الاختبار</th>
-              <th>الإجابة / التسليم</th>
-              <th>الحالة</th>
-              <th>العلامة</th>
-              <th>ملاحظة الإدارة</th>
-              <th>إجراء</th>
-            </tr>
-          </thead>
-          <tbody id="adminSubmissionsBody"></tbody>
-        </table>
+      <div id="staffTabGrades">
+        <div class="admin-stats" id="adminStatsGrid"></div>
+        <div class="controls-row" style="margin-bottom: 10px;">
+          <select id="adminCourseFilter" class="m-select inline-w" onchange="renderAdminTable()"></select>
+          <select id="adminStatusFilter" class="m-select inline-w" onchange="renderAdminTable()">
+            <option value="all">جميع الحالات</option>
+            <option value="pending">بانتظار المزامنة (أوفلاين)</option>
+            <option value="synced">تمت المزامنة</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الطالب</th>
+                <th>المساق</th>
+                <th>النشاط / الاختبار</th>
+                <th>التسليم / الإجابة</th>
+                <th>الحالة</th>
+                <th>العلامة</th>
+                <th>ملاحظة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="adminSubmissionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="staffTabStudents" style="display: none;">
+        <div class="interactive-box" style="margin: 0 0 12px;">
+          <div style="font-weight: 800; font-size: 13px; margin-bottom: 8px;">إضافة طالب جديد وتحديد مواده وكلمة مروره:</div>
+          <div class="controls-row" style="margin-bottom: 8px;">
+            <input type="text" id="newStudentIdInput" class="m-input inline-w" placeholder="الرقم الجامعي (مثال: 2026003)" />
+            <input type="text" id="newStudentNameInput" class="m-input inline-w" placeholder="اسم الطالب" />
+            <input type="text" id="newStudentPassInput" class="m-input inline-w" placeholder="كلمة المرور" />
+            <button class="btn-primary" onclick="addStudentAccount()">+ إضافة طالب</button>
+          </div>
+          <div style="font-size: 12px; font-weight: 700; margin-bottom: 4px;">المواد المسجل بها الطالب:</div>
+          <div id="newStudentCourseChecks" class="controls-row"></div>
+        </div>
+
+        <div class="controls-row" style="margin-bottom: 8px;">
+          <input type="text" id="studentSearchAdmin" class="m-input inline-w" style="min-width: 220px;" placeholder="بحث بالاسم أو الرقم الجامعي..." oninput="renderStudentsAdminTable()" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الرقم الجامعي</th>
+                <th>اسم الطالب</th>
+                <th>كلمة المرور</th>
+                <th>المواد المسجلة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="studentsAdminBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="staffTabCoursesMgmt" style="display: none;">
+        <div class="interactive-box" style="margin: 0 0 12px;">
+          <div style="font-weight: 800; font-size: 13px; margin-bottom: 8px;">إضافة مساق جديد وتعيين الدكتور المسؤول:</div>
+          <div class="controls-row">
+            <input type="text" id="newCourseTitleInput" class="m-input inline-w" style="min-width: 210px;" placeholder="اسم المساق" />
+            <input type="text" id="newCourseInstructorNameInput" class="m-input inline-w" placeholder="اسم الدكتور" />
+            <select id="newCourseInstructorUserSelect" class="m-select inline-w"></select>
+            <button class="btn-primary" onclick="addNewCourseAdmin()">+ إضافة مساق</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المساق</th>
+                <th>الفصل / الكلية</th>
+                <th>الدكتور المسؤول</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="coursesAdminBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
 
-  <button class="help-fab" onclick="openHelpInfo()" title="مساعدة حول العمل بدون إنترنت والمزامنة">؟</button>
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const STORAGE_KEY = 'alaqsa_moodle_offline_portal_v1';
+    // اختياري: ضع بيانات Supabase هنا لربط 500+ طالب عبر السحابة؛ ويعمل تلقائياً عبر localStorage بدونها
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+    const sbClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
-    const COURSES_DATA = [
+    const STORAGE_KEY = 'alaqsa_multi_role_portal_v1';
+
+    const INITIAL_COURSES = [
       {
         id: 'typo-101',
         title: 'تايبوغرافي أ. مهند صبحي سعادة',
         term: 'الفصل الأول 2026/2027 - كلية مجتمع الأقصى - العلوم التكنولوجية',
+        instructorUsername: 'dr.mohannad',
         thumbType: 'typo',
         weeks: [
-          { id: 'w1', label: '17 أكتوبر - 23 أكتوبر', isCurrent: false, items: [] },
-          { id: 'w2', label: '24 أكتوبر - 30 أكتوبر', isCurrent: false, items: [] },
           {
             id: 'w3',
             label: '31 أكتوبر - 6 نوفمبر',
             isCurrent: false,
             items: [
-              {
-                id: 'typo-doc-1',
-                type: 'doc',
-                title: 'توصيف مساق التايبوغرافي',
-                summary: 'الطرح الأكاديمي العملي لمساق التايبوغرافي (Typography)'
-              },
-              {
-                id: 'typo-forum-1',
-                type: 'forum',
-                title: 'المحاضرة الأولى: التايبوغرافي: نظريات الحروف وتطبيقاتها التصميمية',
-                summary: 'الفكرة المحورية للوحدة: كيف تتحول الحروف من رموز لغوية إلى عناصر بصرية تسهم في بناء المعنى، وتنظيم المعلومات، والتأثير في المتلقي؟ يمثل هذا السؤال الأساس الذي ستبنى عليه الوحدة، وسيعود إليه الطالب في الأسابيع اللاحقة عند دراسة تشريح الحروف، والتنضيد، والتكوين، وقابلية القراءة، والتصميم الطباعي العربي.'
-              }
-            ]
-          },
-          {
-            id: 'w4',
-            label: '7 نوفمبر - 13 نوفمبر',
-            isCurrent: false,
-            items: [
-              {
-                id: 'typo-forum-2',
-                type: 'forum',
-                title: 'المحاضرة الثانية: تاريخ الحروف والطباعة وتطور الكتابة',
-                summary: 'الحرف ليس شكل ثابت...',
-                url: 'https://moodle.alaqsa.edu.ps/pluginfile.php/573590/mod_forum/intro/%D8%AA%D8%B7%D9%88%D8%B1%20%D8%A7%D9%84%D8%AD%D8%B1%D9%88%D9%81%20%D9%88%D8%A7%D9%84%D8%B7%D8%A8%D8%A7%D8%B9%D8%A9.pdf'
-              }
+              { id: 'typo-doc-1', type: 'doc', title: 'توصيف مساق التايبوغرافي', summary: 'الطرح الأكاديمي العملي لمساق التايبوغرافي (Typography)' },
+              { id: 'typo-forum-1', type: 'forum', title: 'المحاضرة الأولى: التايبوغرافي: نظريات الحروف وتطبيقاتها التصميمية', summary: 'كيف تتحول الحروف من رموز لغوية إلى عناصر بصرية تسهم في بناء المعنى وتنظيم المعلومات؟' }
             ]
           },
           {
@@ -1112,64 +701,25 @@
             isCurrent: false,
             items: [
               {
-                id: 'typo-forum-3',
-                type: 'forum',
-                title: 'المحاضرة الثالثة : التشريح الطباعي للحروف العربية واللاتينية',
-                summary: 'كيف يمكن تفحصهم الحرف من الداخل قبل استخدامه في التصميم ؟',
-                url: 'https://moodle.alaqsa.edu.ps/pluginfile.php/578394/mod_forum/intro/%D8%AA%D8%B4%D8%B1%D9%8A%D8%AD%20%D8%A7%D9%84%D8%AD%D8%B1%D9%88%D9%81%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9%20%D9%88%D8%A7%D9%84%D9%84%D8%A7%D8%AA%D9%8A%D9%86%D9%8A%D8%A9.pdf'
-              },
-              {
                 id: 'typo-quiz-1',
                 type: 'quiz',
-                title: 'اختبار قصير (1): أسس التايبوغرافي وتشريح الحروف (يعمل بدون إنترنت)',
+                title: 'اختبار قصير (1): أسس التايبوغرافي وتشريح الحروف',
                 maxScore: 20,
                 questions: [
-                  {
-                    q: 'ما الدور الأساسي للتايبوغرافي في التصميم البصري؟',
-                    options: [
-                      'تنظيم المعلومات وتعزيز قابلية القراءة وبناء المعنى',
-                      'استبدال الصور الفوتوغرافية بالكامل',
-                      'تقليل جودة الطباعة لتوفير الحبر'
-                    ],
-                    correct: 0
-                  },
-                  {
-                    q: 'لماذا يدرس المصمم تشريح الحروف قبل التنضيد؟',
-                    options: [
-                      'لفهم النسب والتباين وتناسق الكتلة البصرية',
-                      'لتغيير قواعد الإملاء اللغوي',
-                      'لحذف المسافات بين الكلمات'
-                    ],
-                    correct: 0
-                  }
+                  { q: 'ما الدور الأساسي للتايبوغرافي في التصميم البصري؟', options: ['تنظيم المعلومات وتعزيز قابلية القراءة', 'استبدال الصور بالكامل', 'تقليل دقة الطباعة'], correct: 0 },
+                  { q: 'لماذا يدرس المصمم تشريح الحروف؟', options: ['لفهم النسب وتناسق الكتلة البصرية', 'لتغيير قواعد الإملاء', 'لحذف المسافات'], correct: 0 }
                 ]
               }
             ]
           },
-          { id: 'w6', label: '21 نوفمبر - 27 نوفمبر', isCurrent: false, items: [] },
-          { id: 'w7', label: '28 نوفمبر - 4 ديسمبر', isCurrent: false, items: [] },
-          {
-            id: 'w8',
-            label: '5 ديسمبر - 11 ديسمبر',
-            isCurrent: false,
-            items: [
-              {
-                id: 'typo-forum-4',
-                type: 'forum',
-                title: 'المحاضرة الرابعة تصنيفات الخطوط العربية واللاتينية ودلالة كل منها وتأثير استخدامه',
-                summary: 'تقديم تصنيفات الخطوط العربية واللاتينية ودلالة كل منها وتأثير استخدامه في التصميم'
-              }
-            ]
-          },
-          { id: 'w9', label: '12 ديسمبر - 18 ديسمبر', isCurrent: true, items: [] },
-          { id: 'w10', label: '19 ديسمبر - 25 ديسمبر', isCurrent: false, items: [] },
-          { id: 'w11', label: '26 ديسمبر - 1 يناير', isCurrent: false, items: [] }
+          { id: 'w9', label: '12 ديسمبر - 18 ديسمبر', isCurrent: true, items: [] }
         ]
       },
       {
         id: 'gfx2-202',
         title: 'تصميم جرافيكي بالحاسوب (2) أ.أسماء رضوان كلاب',
         term: 'الفصل الأول 2026/2027 - كلية مجتمع الأقصى - العلوم التكنولوجية',
+        instructorUsername: 'dr.asmaa',
         thumbType: 'geo1',
         weeks: [
           {
@@ -1177,65 +727,17 @@
             label: '14 نوفمبر - 20 نوفمبر',
             isCurrent: false,
             items: [
-              {
-                id: 'g2-url-1',
-                type: 'url',
-                title: 'المحاضرة السادسة',
-                summary: 'مراجعة الطبقات والأقنعة وتطبيقات التكوين الرقمي.'
-              },
-              {
-                id: 'g2-url-2',
-                type: 'url',
-                title: 'شرح أداة القلم Pen Tool في برنامج Adobe Illustrator',
-                summary: 'التدرب على رسم المسارات المنحنية ونقاط الارتكاز بدقة.'
-              },
+              { id: 'g2-url-2', type: 'url', title: 'شرح أداة القلم Pen Tool في برنامج Adobe Illustrator', summary: 'التدرب على رسم المسارات المنحنية ونقاط الارتكاز بدقة.' },
               {
                 id: 'g2-assign-1',
                 type: 'assign',
                 title: 'إعادة رسم شعار باستخدام أداة القلم (Pen Tool)',
                 due: 'تستحق الثلاثاء، 15 ديسمبر 2026، 11:00 PM',
                 maxScore: 25,
-                spec: {
-                  settings: [
-                    'اسم الملف: (اسم الطالب ثلاثي)',
-                    'مقاس لوحة العمل (Artboard): A4',
-                    'وحدة القياس: Centimeters',
-                    'نظام الألوان: CMYK',
-                    'مساحة الأمان (Bleed): 3 mm من جميع الجهات'
-                  ],
-                  steps: [
-                    'إنشاء ملف جديد بالإعدادات المحددة أعلاه',
-                    'إدراج صورة الشعار المرفق داخل لوحة العمل',
-                    'إنشاء طبقة جديدة مخصصة للرسم مع قفل طبقة الصورة المرجعية',
-                    'استخدام أداة القلم (Pen Tool) وأداة رسم الأشكال لإعادة رسم جميع أجزاء الشعار',
-                    'التحكم بنقاط الارتكاز (Anchor Points) ومقابض الاتجاه (Direction Handles) للحصول على منحنيات دقيقة وناعمة',
-                    'رسم أجزاء الشعار بصورة منفصلة مع مراعاة تناسق الأشكال والمسافات بينها',
-                    'المحافظة على تناسق الألوان والأشكال مع الصورة المرجعية',
-                    'تنظيم العمل داخل Layers لتسهيل التعديل والمراجعة'
-                  ],
-                  reqs: [
-                    'تسليم ملف Illustrator بصيغة AI قابل للتعديل وصورة JPG واضحة وإظهار الطبقات داخل البرنامج',
-                    'تسمية الملف بالاسم الثلاثي للطالب',
-                    'التأكد من اكتمال التصميم ومطابقته للصورة المرجعية',
-                    'رفع الملف على Google Drive وتفعيل صلاحية الوصول (أي شخص لديه الرابط يمكنه العرض)',
-                    'تسليم رابط Google Drive في مكان التسليم المخصص على منصة Moodle'
-                  ]
-                }
+                summary: 'إعداد لوحة A4، نظام CMYK، Bleed 3 mm، وتسليم رابط Google Drive لملف AI وصورة JPG.'
               }
             ]
           },
-          {
-            id: 'g2-w2',
-            label: '21 نوفمبر - 27 نوفمبر',
-            isCurrent: false,
-            items: [
-              { id: 'g2-u2-1', type: 'url', title: 'نشاط أداة القلم', summary: 'تطبيق عملي على رسم المنحنيات المغلقة.' },
-              { id: 'g2-u2-2', type: 'url', title: 'نشاط أداة الفرشاة', summary: 'تجربة سماكات الفرش والتأثيرات الخطية.' },
-              { id: 'g2-u2-3', type: 'url', title: 'شرح أداة الفرشاة والنصوص', summary: 'دمج النصوص على المسارات مع الفرش.' }
-            ]
-          },
-          { id: 'g2-w3', label: '28 نوفمبر - 4 ديسمبر', isCurrent: false, items: [] },
-          { id: 'g2-w4', label: '5 ديسمبر - 11 ديسمبر', isCurrent: false, items: [] },
           { id: 'g2-w5', label: '12 ديسمبر - 18 ديسمبر', isCurrent: true, items: [] }
         ]
       },
@@ -1243,6 +745,7 @@
         id: 'gfx3-303',
         title: 'تصميم جرافيكي بالحاسوب (3) أ.إبراهيم محمد أبو مطلق',
         term: 'الفصل الأول 2026/2027 - كلية مجتمع الأقصى - العلوم التكنولوجية',
+        instructorUsername: 'dr.ibrahim',
         thumbType: 'blue',
         weeks: [
           {
@@ -1256,20 +759,7 @@
                 title: 'اختبار (1): الهوية البصرية ونظام الألوان CMYK مقابل RGB',
                 maxScore: 20,
                 questions: [
-                  {
-                    q: 'أي نظام لوني يُستخدم عادةً للطباعة التجارية والمنشورات الورقية؟',
-                    options: ['CMYK', 'RGB', 'HEX'],
-                    correct: 0
-                  },
-                  {
-                    q: 'ما أهمية دليل الهوية البصرية للمشروع؟',
-                    options: [
-                      'ضمان اتساق الشعار والألوان والخطوط عبر كافة التطبيقات',
-                      'إخفاء اسم المشروع عن الجمهور',
-                      'إلغاء الحاجة إلى ملفات العمل المصدرية'
-                    ],
-                    correct: 0
-                  }
+                  { q: 'أي نظام لوني يُستخدم للطباعة التجارية؟', options: ['CMYK', 'RGB', 'HEX'], correct: 0 }
                 ]
               }
             ]
@@ -1281,427 +771,375 @@
         id: 'pack-404',
         title: 'تقنيات الطباعة والتغليف أ.إبراهيم هاني سالم ديب',
         term: 'الفصل الأول 2026/2027 - كلية مجتمع الأقصى - العلوم التكنولوجية',
+        instructorUsername: 'dr.ibrahim',
         thumbType: 'purple',
-        weeks: [
-          {
-            id: 'pk-w1',
-            label: '5 ديسمبر - 11 ديسمبر',
-            isCurrent: false,
-            items: [
-              {
-                id: 'pk-assign-1',
-                type: 'assign',
-                title: 'نشاط تصميم عبوة منتج مع مراعاة Bleed (3 mm)',
-                due: 'تستحق الخميس، 17 ديسمبر 2026، 10:00 PM',
-                maxScore: 25,
-                spec: {
-                  settings: ['نظام الألوان: CMYK', 'هامش الأمان والقص (Bleed): 3 mm'],
-                  steps: ['تجهيز مخطط القص (Dieline)', 'توزيع بيانات المنتج والباركود بوضوح'],
-                  reqs: ['إرفاق رابط المعاينة أو وصف خطوات التنفيذ']
-                }
-              }
-            ]
-          },
-          { id: 'pk-w2', label: '12 ديسمبر - 18 ديسمبر', isCurrent: true, items: [] }
-        ]
-      },
-      {
-        id: 'mat-505',
-        title: 'خامات وأدوات التصميم أ.زينب بدري التركماني',
-        term: 'الفصل الأول 2026/2027 - كلية مجتمع الأقصى - العلوم التكنولوجية',
-        thumbType: 'teal',
-        weeks: [
-          {
-            id: 'mt-w1',
-            label: '12 ديسمبر - 18 ديسمبر',
-            isCurrent: true,
-            items: [
-              {
-                id: 'mt-quiz-1',
-                type: 'quiz',
-                title: 'اختبار الأسبوع الحالي: الورق والخامات الطباعية',
-                maxScore: 15,
-                questions: [
-                  {
-                    q: 'ماذا يعني ارتفاع وزن الورق (GSM) في الأعمال الطباعية؟',
-                    options: [
-                      'زيادة سماكة ومتانة الورق مقارنة بالورق الخفيف',
-                      'انخفاض دقة الألوان تلقائياً',
-                      'عدم إمكانية طباعة النصوص عليه'
-                    ],
-                    correct: 0
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'grad-606',
-        title: 'مشروع تخرج أ.إبراهيم هاني سالم ديب',
-        term: 'الفصل الأول 2026/2027 - كلية مجتمع الأقصى - العلوم التكنولوجية',
-        thumbType: 'mint',
-        weeks: [
-          {
-            id: 'gr-w1',
-            label: '12 ديسمبر - 18 ديسمبر',
-            isCurrent: true,
-            items: [
-              {
-                id: 'gr-assign-1',
-                type: 'assign',
-                title: 'تسليم ملخص مرحلة البحث وتحديد الفكرة لمشروع التخرج',
-                due: 'تستحق السبت، 19 ديسمبر 2026، 09:00 PM',
-                maxScore: 30,
-                spec: {
-                  settings: ['عنوان المشروع المقترح', 'الفئة المستهدفة والرسالة البصرية'],
-                  steps: ['تحديد المشكلة البحثية أو التصميمية', 'توثيق المراجع البصرية الأولية'],
-                  reqs: ['إدراج رابط الملف أو ملخص التسليم']
-                }
-              }
-            ]
-          }
-        ]
+        weeks: [{ id: 'pk-w2', label: '12 ديسمبر - 18 ديسمبر', isCurrent: true, items: [] }]
       }
     ];
 
-    const DEFAULT_STATE = {
-      studentName: 'ديما',
-      role: 'student',
+    const DEFAULT_DB = {
       isOnline: true,
-      selectedCourseId: null,
-      starredCourses: ['typo-101', 'gfx2-202'],
-      completedItems: ['typo-doc-1'],
+      session: null, // { role: 'student' | 'instructor' | 'admin', id, name, username, enrolledCourseIds }
+      courses: INITIAL_COURSES,
+      students: [
+        { id: '2026001', name: 'ديما', passwordHash: '', password: '1234', enrolledCourseIds: ['typo-101', 'gfx2-202', 'gfx3-303'] },
+        { id: '2026002', name: 'أحمد', password: '', password: '1234', enrolledCourseIds: ['typo-101', 'pack-404'] }
+      ],
+      instructors: [
+        { username: 'dr.mohannad', name: 'أ. مهند صبحي سعادة', password: 'doc123' },
+        { username: 'dr.asmaa', name: 'أ. أسماء رضوان كلاب', password: 'doc123' },
+        { username: 'dr.ibrahim', name: 'أ. إبراهيم أبو مطلق', password: 'doc123' }
+      ],
+      adminAccount: { username: 'admin', name: 'الإدارة العليا', password: 'admin123' },
+      completedItems: [],
       submissions: [],
       lastSyncAt: null
     };
 
-    let state = loadState();
+    let db = loadDB();
 
-    function loadState() {
+    function loadDB() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
+        if (!raw) return structuredClone(DEFAULT_DB);
         const parsed = JSON.parse(raw);
         return {
-          ...structuredClone(DEFAULT_STATE),
+          ...structuredClone(DEFAULT_DB),
           ...parsed,
-          starredCourses: Array.isArray(parsed.starredCourses) ? parsed.starredCourses : [...DEFAULT_STATE.starredCourses],
-          completedItems: Array.isArray(parsed.completedItems) ? parsed.completedItems : [...DEFAULT_STATE.completedItems],
-          submissions: Array.isArray(parsed.submissions) ? parsed.submissions : []
+          courses: Array.isArray(parsed.courses) && parsed.courses.length ? parsed.courses : structuredClone(INITIAL_COURSES),
+          students: Array.isArray(parsed.students) && parsed.students.length ? parsed.students : structuredClone(DEFAULT_DB.students),
+          instructors: Array.isArray(parsed.instructors) && parsed.instructors.length ? parsed.instructors : structuredClone(DEFAULT_DB.instructors),
+          submissions: Array.isArray(parsed.submissions) ? parsed.submissions : [],
+          completedItems: Array.isArray(parsed.completedItems) ? parsed.completedItems : []
         };
       } catch (e) {
-        return structuredClone(DEFAULT_STATE);
+        return structuredClone(DEFAULT_DB);
       }
     }
 
-    function saveState() {
+    function saveDB() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
       } catch (e) {
-        showToast('تعذر حفظ البيانات محلياً');
+        showToast('تعذر الحفظ المحلي');
       }
-      updateHeaderStatus();
+      updateHeaderUI();
     }
 
     function showToast(msg) {
-      const box = document.getElementById('toastBox');
-      box.textContent = msg;
-      box.classList.add('show');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        box.classList.remove('show');
-      }, 2800);
+      const el = document.getElementById('toastBox');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
-    function updateHeaderStatus() {
+    function getAccessibleCourses() {
+      if (!db.session) return [];
+      if (db.session.role === 'admin') return db.courses;
+      if (db.session.role === 'instructor') {
+        return db.courses.filter(c => c.instructorUsername === db.session.username);
+      }
+      const enrolled = db.session.enrolledCourseIds || [];
+      return db.courses.filter(c => enrolled.includes(c.id));
+    }
+
+    function canManageCourse(courseId) {
+      if (!db.session) return false;
+      if (db.session.role === 'admin') return true;
+      if (db.session.role === 'instructor') {
+        const c = db.courses.find(x => x.id === courseId);
+        return c && c.instructorUsername === db.session.username;
+      }
+      return false;
+    }
+
+    function updateHeaderUI() {
       const netBtn = document.getElementById('netToggleBtn');
       const netLabel = document.getElementById('netStatusLabel');
-      const pendingCount = state.submissions.filter(s => s.status === 'pending').length;
-      const badge = document.getElementById('pendingBadge');
-      const avatar = document.getElementById('userAvatarBtn');
-      const greeting = document.getElementById('greetingText');
+      netBtn.className = db.isOnline ? 'net-pill online' : 'net-pill offline';
+      netLabel.textContent = db.isOnline ? 'متصل بالإنترنت' : 'وضع بدون إنترنت';
 
-      if (state.isOnline) {
-        netBtn.className = 'net-pill online';
-        netLabel.textContent = 'متصل بالإنترنت';
+      const pendingCount = db.submissions.filter(s => s.status === 'pending').length;
+      document.getElementById('pendingBadge').textContent = pendingCount;
+
+      const mainNav = document.getElementById('mainNav');
+      const sessionBar = document.getElementById('sessionBar');
+      const staffNavBtn = document.getElementById('navStaffBtn');
+
+      if (db.session) {
+        mainNav.style.display = 'flex';
+        sessionBar.style.display = 'inline-flex';
+        document.getElementById('sessionLabel').textContent = db.session.name;
+        document.getElementById('sessionAvatar').textContent =
+          db.session.role === 'admin' ? 'إ' : (db.session.role === 'instructor' ? 'د' : 'ط');
+
+        if (db.session.role === 'admin' || db.session.role === 'instructor') {
+          staffNavBtn.style.display = 'inline-flex';
+          staffNavBtn.textContent = db.session.role === 'admin'
+            ? 'لوحة الإدارة الكاملة'
+            : 'علامات وإدارة مساقاتي';
+        } else {
+          staffNavBtn.style.display = 'none';
+        }
       } else {
-        netBtn.className = 'net-pill offline';
-        netLabel.textContent = 'وضع بدون إنترنت';
+        mainNav.style.display = 'none';
+        sessionBar.style.display = 'none';
+      }
+    }
+
+    function onLoginRoleChange() {
+      const role = document.getElementById('loginRoleSelect').value;
+      const lbl = document.getElementById('identifierLabel');
+      const inp = document.getElementById('loginIdentifier');
+      if (role === 'student') {
+        lbl.textContent = 'الرقم الجامعي للطالب';
+        inp.placeholder = 'مثال: 2026001';
+      } else if (role === 'instructor') {
+        lbl.textContent = 'اسم دخول الدكتور';
+        inp.placeholder = 'مثال: dr.mohannad';
+      } else {
+        lbl.textContent = 'اسم دخول الإدارة';
+        inp.placeholder = 'مثال: admin';
+      }
+    }
+
+    function performLogin() {
+      const role = document.getElementById('loginRoleSelect').value;
+      const ident = (document.getElementById('loginIdentifier').value || '').trim();
+      const pass = (document.getElementById('loginPassword').value || '').trim();
+
+      if (!ident || !pass) {
+        showToast('يرجى إدخال المعرّف وكلمة المرور');
+        return;
       }
 
-      badge.textContent = pendingCount;
-      avatar.textContent = state.role === 'admin' ? 'إ' : 'د';
-      greeting.textContent = state.role === 'admin'
-        ? 'مرحباً، مشرف الإدارة! 👋'
-        : `مرحباً، ${state.studentName}! 👋`;
+      if (role === 'student') {
+        const st = db.students.find(s => String(s.id).trim() === ident && String(s.password) === pass);
+        if (!st) {
+          showToast('الرقم الجامعي أو كلمة المرور غير صحيحة');
+          return;
+        }
+        db.session = {
+          role: 'student',
+          id: st.id,
+          name: st.name,
+          enrolledCourseIds: [...st.enrolledCourseIds]
+        };
+        saveDB();
+        navigateTo('courses');
+        showToast(`مرحباً بك ${st.name}`);
+        return;
+      }
+
+      if (role === 'instructor') {
+        const doc = db.instructors.find(d => d.username.toLowerCase() === ident.toLowerCase() && String(d.password) === pass);
+        if (!doc) {
+          showToast('بيانات دخول الدكتور غير صحيحة');
+          return;
+        }
+        db.session = {
+          role: 'instructor',
+          username: doc.username,
+          name: doc.name
+        };
+        saveDB();
+        navigateTo('courses');
+        showToast(`مرحباً ${doc.name}`);
+        return;
+      }
+
+      if (role === 'admin') {
+        if (ident.toLowerCase() === db.adminAccount.username.toLowerCase() && String(pass) === String(db.adminAccount.password)) {
+          db.session = {
+            role: 'admin',
+            username: db.adminAccount.username,
+            name: db.adminAccount.name
+          };
+          saveDB();
+          navigateTo('staff');
+          showToast('تم الدخول إلى لوحة الإدارة العليا');
+        } else {
+          showToast('بيانات دخول الإدارة غير صحيحة');
+        }
+      }
+    }
+
+    function logoutSession() {
+      db.session = null;
+      saveDB();
+      showAllViews('loginView');
+      document.getElementById('loginPassword').value = '';
+      showToast('تم تسجيل الخروج');
+    }
+
+    function handleLogoClick() {
+      if (!db.session) {
+        showAllViews('loginView');
+      } else {
+        navigateTo('courses');
+      }
+    }
+
+    function showAllViews(targetId) {
+      ['loginView', 'coursesView', 'courseDetailView', 'staffView'].forEach(id => {
+        document.getElementById(id).style.display = id === targetId ? 'block' : 'none';
+      });
+      updateHeaderUI();
+    }
+
+    function navigateTo(view) {
+      if (!db.session) {
+        showAllViews('loginView');
+        return;
+      }
+      document.getElementById('navCoursesBtn').classList.remove('active');
+      document.getElementById('navStaffBtn').classList.remove('active');
+
+      if (view === 'courses') {
+        showAllViews('coursesView');
+        document.getElementById('navCoursesBtn').classList.add('active');
+        renderCourses();
+      } else if (view === 'detail') {
+        showAllViews('courseDetailView');
+        document.getElementById('navCoursesBtn').classList.add('active');
+        renderCourseDetail(db.selectedCourseId);
+      } else if (view === 'staff') {
+        if (db.session.role === 'student') {
+          showToast('غير مسموح للطالب بالدخول إلى لوحة العلامات والإدارة');
+          navigateTo('courses');
+          return;
+        }
+        showAllViews('staffView');
+        document.getElementById('navStaffBtn').classList.add('active');
+        renderStaffView();
+      }
     }
 
     function toggleNetworkMode() {
-      state.isOnline = !state.isOnline;
-      saveState();
-      if (state.isOnline) {
-        const pendingCount = state.submissions.filter(s => s.status === 'pending').length;
-        if (pendingCount > 0) {
-          syncPendingSubmissions();
-        } else {
-          showToast('تمت العودة إلى وضع الاتصال بالإنترنت');
-        }
+      db.isOnline = !db.isOnline;
+      saveDB();
+      if (db.isOnline) {
+        const pending = db.submissions.filter(s => s.status === 'pending').length;
+        if (pending > 0) syncPendingSubmissions();
+        else showToast('تمت العودة إلى وضع الاتصال بالإنترنت');
       } else {
-        showToast('تم تفعيل وضع بدون إنترنت — يمكنك حل الأنشطة والاختبارات محلياً');
+        showToast('تم تفعيل وضع بدون إنترنت — التسليمات والاختبارات تُحفظ محلياً');
       }
       if (document.getElementById('courseDetailView').style.display !== 'none') {
-        renderCourseDetail(state.selectedCourseId);
+        renderCourseDetail(db.selectedCourseId);
       }
-      if (document.getElementById('adminView').style.display !== 'none') {
-        renderAdminView();
+      if (document.getElementById('staffView').style.display !== 'none') {
+        renderStaffView();
       }
-    }
-
-    function toggleRoleMode() {
-      state.role = state.role === 'student' ? 'admin' : 'student';
-      saveState();
-      if (state.role === 'admin') {
-        navigateTo('admin');
-        showToast('تم التبديل إلى لوحة الإدارة والعلامات');
-      } else {
-        navigateTo('courses');
-        showToast('تم التبديل إلى عرض الطالب (ديما)');
-      }
-    }
-
-    function navigateTo(viewName) {
-      const coursesView = document.getElementById('coursesView');
-      const detailView = document.getElementById('courseDetailView');
-      const adminView = document.getElementById('adminView');
-
-      coursesView.style.display = 'none';
-      detailView.style.display = 'none';
-      adminView.style.display = 'none';
-
-      document.getElementById('navHomeBtn').classList.remove('active');
-      document.getElementById('navAdminBtn').classList.remove('active');
-      document.getElementById('navCoursesBtn').classList.remove('active');
-
-      if (viewName === 'courses') {
-        coursesView.style.display = 'block';
-        document.getElementById('navHomeBtn').classList.add('active');
-        document.getElementById('navCoursesBtn').classList.add('active');
-        renderCourses();
-      } else if (viewName === 'detail') {
-        detailView.style.display = 'block';
-        document.getElementById('navCoursesBtn').classList.add('active');
-        renderCourseDetail(state.selectedCourseId || COURSES_DATA[0].id);
-      } else if (viewName === 'admin') {
-        adminView.style.display = 'block';
-        document.getElementById('navAdminBtn').classList.add('active');
-        renderAdminView();
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function openCourse(courseId) {
-      state.selectedCourseId = courseId;
-      saveState();
-      navigateTo('detail');
     }
 
     function getCourseProgress(course) {
-      const totalItems = course.weeks.reduce((acc, w) => acc + (w.items ? w.items.length : 0), 0);
-      if (totalItems === 0) return 0;
-      const doneItems = course.weeks.reduce((acc, w) => {
-        const wDone = (w.items || []).filter(item => {
-          const isCompleted = state.completedItems.includes(item.id);
-          const hasSubmitted = state.submissions.some(s => s.itemId === item.id);
-          return isCompleted || hasSubmitted;
-        }).length;
-        return acc + wDone;
-      }, 0);
-      return Math.round((doneItems / totalItems) * 100);
+      const items = course.weeks.flatMap(w => w.items || []);
+      if (!items.length) return 0;
+      const studentKey = db.session?.role === 'student' ? db.session.id : null;
+      const done = items.filter(it => {
+        const completed = db.completedItems.includes(it.id);
+        const submitted = studentKey
+          ? db.submissions.some(s => s.itemId === it.id && s.studentId === studentKey)
+          : db.submissions.some(s => s.itemId === it.id);
+        return completed || submitted;
+      }).length;
+      return Math.round((done / items.length) * 100);
     }
 
     function renderThumbSVG(type) {
-      const map = {
-        typo: `
-          <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
-            <rect width="56" height="56" fill="#0d9488"/>
-            <rect x="8" y="8" width="18" height="18" rx="3" fill="#2dd4bf" opacity="0.7"/>
-            <rect x="30" y="8" width="18" height="18" rx="3" fill="#f0fdfa" opacity="0.35"/>
-            <rect x="8" y="30" width="18" height="18" rx="3" fill="#f0fdfa" opacity="0.35"/>
-            <rect x="30" y="30" width="18" height="18" rx="3" fill="#14b8a6" opacity="0.85"/>
-          </svg>`,
-        geo1: `
-          <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
-            <rect width="56" height="56" fill="#99f6e4"/>
-            <polygon points="10,12 28,6 34,24 14,28" fill="#14b8a6" opacity="0.75"/>
-            <polygon points="24,26 46,20 48,44 26,48" fill="#0f766e" opacity="0.7"/>
-          </svg>`,
-        blue: `
-          <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
-            <rect width="56" height="56" fill="#0284c7"/>
-            <rect x="10" y="10" width="16" height="16" fill="#38bdf8" opacity="0.75"/>
-            <rect x="28" y="28" width="18" height="18" fill="#0369a1" opacity="0.85"/>
-          </svg>`,
-        purple: `
-          <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
-            <rect width="56" height="56" fill="#6366f1"/>
-            <polygon points="12,44 28,12 44,44" fill="#a5b4fc" opacity="0.65"/>
-          </svg>`,
-        teal: `
-          <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
-            <rect width="56" height="56" fill="#0d9488"/>
-            <circle cx="28" cy="28" r="15" fill="#5eead4" opacity="0.55"/>
-          </svg>`,
-        mint: `
-          <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
-            <rect width="56" height="56" fill="#5eead4"/>
-            <rect x="12" y="12" width="32" height="32" rx="6" fill="#0f766e" opacity="0.45"/>
-          </svg>`
-      };
-      return map[type] || map.typo;
+      const colors = { typo: '#0d9488', geo1: '#14b8a6', blue: '#0284c7', purple: '#6366f1' };
+      const bg = colors[type] || '#0f766e';
+      return `<svg width="54" height="54" viewBox="0 0 54 54" xmlns="http://www.w3.org/2000/svg"><rect width="54" height="54" fill="${bg}"/><rect x="10" y="10" width="15" height="15" rx="3" fill="#ffffff" opacity="0.25"/><rect x="28" y="28" width="16" height="16" rx="3" fill="#ffffff" opacity="0.35"/></svg>`;
     }
 
     function renderCourses() {
       const filterVal = document.getElementById('filterSelect').value;
-      const searchVal = document.getElementById('searchInput').value.trim().toLowerCase();
-      const sortVal = document.getElementById('sortSelect').value;
-      const displayVal = document.getElementById('displaySelect').value;
-      const perPage = parseInt(document.getElementById('perPageSelect').value, 10) || 12;
+      const searchVal = (document.getElementById('searchInput').value || '').trim().toLowerCase();
 
-      let list = COURSES_DATA.map(c => ({
-        ...c,
-        progress: getCourseProgress(c),
-        starred: state.starredCourses.includes(c.id)
-      }));
-
-      if (filterVal === 'inprogress') {
-        list = list.filter(c => c.progress > 0 && c.progress < 100);
-      } else if (filterVal === 'completed') {
-        list = list.filter(c => c.progress === 100);
-      } else if (filterVal === 'starred') {
-        list = list.filter(c => c.starred);
-      }
-
-      if (searchVal) {
-        list = list.filter(c =>
-          c.title.toLowerCase().includes(searchVal) ||
-          c.term.toLowerCase().includes(searchVal)
-        );
-      }
-
-      if (sortVal === 'name') {
-        list.sort((a, b) => a.title.localeCompare(b.title, 'ar'));
-      } else if (sortVal === 'progress') {
-        list.sort((a, b) => b.progress - a.progress);
-      }
-
-      const visibleList = list.slice(0, perPage);
-      const container = document.getElementById('courseListContainer');
-
-      if (visibleList.length === 0) {
-        container.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-muted);">لا توجد مقررات مطابقة لخيارات البحث أو التصفية الحالية.</div>`;
+      const greeting = document.getElementById('greetingText');
+      if (db.session.role === 'student') {
+        greeting.textContent = `مرحباً، ${db.session.name} (رقم جامعي: ${db.session.id}) — هذه هي المواد المسجل بها فقط.`;
+      } else if (db.session.role === 'instructor') {
+        greeting.textContent = `مرحباً، ${db.session.name} — هذه هي المساقات التي تُدرّسها ويمكنك تعديلها وإضافة أنشطة واختبارات لها.`;
       } else {
-        container.innerHTML = visibleList.map(course => {
-          const thumbHtml = displayVal === 'summary'
-            ? `<div class="course-thumb">${renderThumbSVG(course.thumbType)}</div>`
-            : '';
-          const progressHtml = displayVal === 'summary'
-            ? `<div class="course-mini-progress">
-                 <div class="mini-bar"><div class="mini-bar-fill" style="width: ${course.progress}%"></div></div>
-                 <span class="mini-pct">${course.progress}%</span>
-                 ${course.starred ? '<span style="color:#d97706;font-size:13px;">★</span>' : ''}
-               </div>`
-            : '';
+        greeting.textContent = `مرحباً، ${db.session.name} — لديك صلاحية الوصول الكاملة لجميع المساقات والطلاب والعلامات.`;
+      }
 
-          return `
-            <div class="course-row">
-              <div class="course-row-main" onclick="openCourse('${course.id}')">
-                ${thumbHtml}
-                <div class="course-meta">
-                  <a href="javascript:void(0)" class="course-link" onclick="event.stopPropagation(); openCourse('${course.id}')">${escapeHtml(course.title)}</a>
-                  <div class="course-term">${escapeHtml(course.term)}</div>
-                  ${progressHtml}
-                </div>
-              </div>
-              <div class="course-row-actions">
-                <button class="dots-btn" onclick="toggleCourseMenu(event, '${course.id}')" title="خيارات المقرر">⋮</button>
-                <div class="dropdown-menu" id="menu-${course.id}">
-                  <button class="dropdown-item" onclick="openCourse('${course.id}')">فتح المقرر</button>
-                  <button class="dropdown-item" onclick="toggleStarCourse('${course.id}')">${course.starred ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة ★'}</button>
-                  <button class="dropdown-item" onclick="navigateTo('admin')">عرض العلامات في الإدارة</button>
-                </div>
+      let list = getAccessibleCourses().map(c => ({ ...c, progress: getCourseProgress(c) }));
+      if (filterVal === 'inprogress') list = list.filter(c => c.progress > 0 && c.progress < 100);
+      if (filterVal === 'completed') list = list.filter(c => c.progress === 100);
+      if (searchVal) {
+        list = list.filter(c => c.title.toLowerCase().includes(searchVal) || c.term.toLowerCase().includes(searchVal));
+      }
+
+      const container = document.getElementById('courseListContainer');
+      if (!list.length) {
+        container.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);">لا توجد مقررات متاحة لحسابك حالياً.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(c => `
+        <div class="course-row" onclick="openCourse('${c.id}')">
+          <div class="course-row-main">
+            <div class="course-thumb">${renderThumbSVG(c.thumbType)}</div>
+            <div class="course-meta">
+              <a href="javascript:void(0)" class="course-link" onclick="event.stopPropagation(); openCourse('${c.id}')">${escapeHtml(c.title)}</a>
+              <div class="course-term">${escapeHtml(c.term)}</div>
+              <div class="course-mini-progress">
+                <div class="mini-bar"><div class="mini-bar-fill" style="width:${c.progress}%"></div></div>
+                <span class="mini-pct">${c.progress}%</span>
               </div>
             </div>
-          `;
-        }).join('');
-      }
-
-      document.getElementById('coursesCountLabel').textContent =
-        `عرض ${visibleList.length} من أصل ${list.length} مقررات دراسية`;
+          </div>
+          <button class="btn-secondary">فتح المساق</button>
+        </div>
+      `).join('');
     }
 
-    function toggleCourseMenu(event, courseId) {
-      event.stopPropagation();
-      document.querySelectorAll('.dropdown-menu.open').forEach(m => {
-        if (m.id !== `menu-${courseId}`) m.classList.remove('open');
-      });
-      const menu = document.getElementById(`menu-${courseId}`);
-      if (menu) menu.classList.toggle('open');
-    }
-
-    function toggleStarCourse(courseId) {
-      const idx = state.starredCourses.indexOf(courseId);
-      if (idx >= 0) {
-        state.starredCourses.splice(idx, 1);
-        showToast('تمت إزالة المقرر من المفضلة');
-      } else {
-        state.starredCourses.push(courseId);
-        showToast('تمت إضافة المقرر إلى المفضلة ★');
-      }
-      saveState();
-      renderCourses();
-    }
-
-    function toggleCompletedItem(itemId) {
-      const idx = state.completedItems.indexOf(itemId);
-      if (idx >= 0) {
-        state.completedItems.splice(idx, 1);
-      } else {
-        state.completedItems.push(itemId);
-        showToast('تم تسجيل إتمام العنصر محلياً');
-      }
-      saveState();
-      renderCourseDetail(state.selectedCourseId);
+    function openCourse(courseId) {
+      db.selectedCourseId = courseId;
+      saveDB();
+      navigateTo('detail');
     }
 
     function renderCourseDetail(courseId) {
-      const course = COURSES_DATA.find(c => c.id === courseId) || COURSES_DATA[0];
-      state.selectedCourseId = course.id;
+      const accessible = getAccessibleCourses();
+      const course = accessible.find(c => c.id === courseId) || accessible[0];
+      if (!course) {
+        navigateTo('courses');
+        return;
+      }
+      db.selectedCourseId = course.id;
       document.getElementById('detailCourseTitle').textContent = course.title;
 
-      const weeksContainer = document.getElementById('weeksContainer');
-      weeksContainer.innerHTML = course.weeks.map(week => {
-        const badgeHtml = week.isCurrent
-          ? `<span class="badge-current-week">الأسبوع الحالي</span>`
-          : '';
+      const editorPanel = document.getElementById('instructorEditorPanel');
+      if (canManageCourse(course.id)) {
+        editorPanel.style.display = 'block';
+        const weekSel = document.getElementById('newItemWeekSelect');
+        weekSel.innerHTML = course.weeks.map(w => `<option value="${w.id}">${escapeHtml(w.label)}</option>`).join('');
+      } else {
+        editorPanel.style.display = 'none';
+      }
 
-        const itemsHtml = (week.items && week.items.length > 0)
-          ? week.items.map(item => renderCourseItem(course, item)).join('')
-          : `<div style="font-size: 12.5px; color: var(--text-muted); padding: 4px 0;">لا توجد أنشطة أو ملفات مضافة في هذا الأسبوع حالياً.</div>`;
+      const weeksContainer = document.getElementById('weeksContainer');
+      weeksContainer.innerHTML = course.weeks.map(w => {
+        const badge = w.isCurrent ? `<span class="badge-current-week">الأسبوع الحالي</span>` : '';
+        const itemsHtml = (w.items && w.items.length)
+          ? w.items.map(it => renderCourseItem(course, it)).join('')
+          : `<div style="font-size:12.5px;color:var(--text-muted);">لا توجد عناصر مضافة في هذا الأسبوع حتى الآن.</div>`;
 
         return `
-          <div class="week-card" id="week-${week.id}">
-            <div class="week-header" onclick="toggleWeekCard('${week.id}')">
+          <div class="week-card" id="week-${w.id}">
+            <div class="week-header" onclick="toggleWeekCard('${w.id}')">
               <div class="week-title-wrap">
-                <span class="week-date">${escapeHtml(week.label)}</span>
-                ${badgeHtml}
+                <span class="week-date">${escapeHtml(w.label)}</span>
+                ${badge}
               </div>
-              <span class="week-chevron">⌄</span>
+              <span>⌄</span>
             </div>
-            <div class="week-body">
-              ${itemsHtml}
-            </div>
+            <div class="week-body">${itemsHtml}</div>
           </div>
         `;
       }).join('');
@@ -1712,104 +1150,135 @@
       if (card) card.classList.toggle('collapsed');
     }
 
+    function toggleQuizBuilderFields() {
+      const t = document.getElementById('newItemTypeSelect').value;
+      document.getElementById('quizBuilderBox').style.display = t === 'quiz' ? 'block' : 'none';
+    }
+
+    function addWeekToCurrentCourse() {
+      const course = db.courses.find(c => c.id === db.selectedCourseId);
+      if (!course || !canManageCourse(course.id)) return;
+      const label = (document.getElementById('newWeekLabelInput').value || '').trim();
+      if (!label) {
+        showToast('أدخل اسم أو تاريخ الأسبوع أولاً');
+        return;
+      }
+      course.weeks.push({
+        id: `w-${Date.now()}`,
+        label,
+        isCurrent: false,
+        items: []
+      });
+      document.getElementById('newWeekLabelInput').value = '';
+      saveDB();
+      renderCourseDetail(course.id);
+      showToast('تمت إضافة الأسبوع الجديد');
+    }
+
+    function addItemToCurrentCourse() {
+      const course = db.courses.find(c => c.id === db.selectedCourseId);
+      if (!course || !canManageCourse(course.id)) return;
+
+      const weekId = document.getElementById('newItemWeekSelect').value;
+      const type = document.getElementById('newItemTypeSelect').value;
+      const title = (document.getElementById('newItemTitleInput').value || '').trim();
+      const summary = (document.getElementById('newItemSummaryInput').value || '').trim();
+      const maxScore = parseInt(document.getElementById('newItemScoreInput').value, 10) || 20;
+
+      if (!title) {
+        showToast('أدخل عنوان العنصر التعليمي');
+        return;
+      }
+
+      const week = course.weeks.find(w => w.id === weekId);
+      if (!week) return;
+
+      const newItem = {
+        id: `item-${Date.now()}`,
+        type,
+        title,
+        summary,
+        maxScore
+      };
+
+      if (type === 'quiz') {
+        const qText = (document.getElementById('newQuizQuestionInput').value || '').trim();
+        const o0 = (document.getElementById('newQuizOpt0').value || '').trim() || 'الخيار الأول';
+        const o1 = (document.getElementById('newQuizOpt1').value || '').trim() || 'الخيار الثاني';
+        const o2 = (document.getElementById('newQuizOpt2').value || '').trim() || 'الخيار الثالث';
+        if (!qText) {
+          showToast('أدخل نص سؤال الاختبار');
+          return;
+        }
+        newItem.questions = [{ q: qText, options: [o0, o1, o2], correct: 0 }];
+      }
+
+      week.items.push(newItem);
+      document.getElementById('newItemTitleInput').value = '';
+      document.getElementById('newItemSummaryInput').value = '';
+      document.getElementById('newQuizQuestionInput').value = '';
+      saveDB();
+      renderCourseDetail(course.id);
+      showToast('تمت إضافة العنصر إلى المساق بنجاح');
+    }
+
     function renderCourseItem(course, item) {
-      const iconClass = {
-        doc: 'icon-doc',
-        forum: 'icon-forum',
-        url: 'icon-url',
-        assign: 'icon-assign',
-        quiz: 'icon-quiz'
-      }[item.type] || 'icon-doc';
+      const iconMap = {
+        doc: ['icon-doc', '📄'],
+        forum: ['icon-forum', '💬'],
+        url: ['icon-url', '🔗'],
+        assign: ['icon-assign', '📝'],
+        quiz: ['icon-quiz', '✅']
+      };
+      const [cls, glyph] = iconMap[item.type] || ['icon-doc', '📄'];
 
-      const iconGlyph = {
-        doc: '📄',
-        forum: '💬',
-        url: '🔗',
-        assign: '📝',
-        quiz: '✅'
-      }[item.type] || '📄';
+      let extra = '';
+      if (item.summary) extra += `<div class="cm-summary">${escapeHtml(item.summary)}</div>`;
+      if (item.due) extra += `<div class="due-text">${escapeHtml(item.due)}</div>`;
 
-      const isDone = state.completedItems.includes(item.id) || state.submissions.some(s => s.itemId === item.id);
+      const isStudent = db.session.role === 'student';
+      const existingSub = isStudent
+        ? db.submissions.find(s => s.itemId === item.id && s.studentId === db.session.id)
+        : null;
 
-      let bodyHtml = '';
-      if (item.summary) {
-        bodyHtml += `<div class="cm-summary">${escapeHtml(item.summary)}</div>`;
-      }
-      if (item.url) {
-        bodyHtml += `<a href="${escapeAttr(item.url)}" target="_blank" rel="noopener" class="cm-url-text">${escapeHtml(item.url)}</a>`;
-      }
-      if (item.due) {
-        bodyHtml += `<div class="due-text">${escapeHtml(item.due)}</div>`;
-      }
-      if (item.spec) {
-        bodyHtml += `
-          <div class="spec-box">
-            <h5>إعدادات ملف العمل</h5>
-            <ul>${item.spec.settings.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
-            <h5>خطوات تنفيذ النشاط</h5>
-            <ol>${item.spec.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
-            <h5>متطلبات التسليم</h5>
-            <ul>${item.spec.reqs.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+      if (isStudent && item.type === 'assign') {
+        extra += `
+          <div class="interactive-box">
+            <div style="font-weight:700;font-size:12.5px;margin-bottom:5px;">تسليم النشاط (يعمل بدون إنترنت):</div>
+            <input type="text" id="assign-ans-${item.id}" class="m-input" style="margin-bottom:6px;" placeholder="رابط التسليم أو نص الإجابة..." value="${escapeAttr(existingSub?.answer || '')}" />
+            <button class="btn-primary" onclick="submitActivity('${course.id}','${item.id}','${escapeJs(item.title)}',${item.maxScore || 25})">
+              ${db.isOnline ? 'حفظ ومزامنة التسليم' : 'حفظ بدون إنترنت'}
+            </button>
+            ${existingSub ? `<div class="status-banner ${existingSub.status === 'synced' ? 'status-synced' : 'status-pending'}">
+              ${existingSub.status === 'synced' ? `متزامن — العلامة: ${existingSub.grade ?? 'قيد التقييم'} / ${item.maxScore}` : 'محفوظ محلياً بانتظار المزامنة'}
+            </div>` : ''}
           </div>
         `;
       }
 
-      const existingSub = state.submissions.find(s => s.itemId === item.id && s.studentName === state.studentName);
-
-      if (item.type === 'assign') {
-        const defaultLink = existingSub ? existingSub.answer : '';
-        const defaultNotes = existingSub ? existingSub.notes : '';
-        const statusBanner = existingSub
-          ? `<div class="status-banner ${existingSub.status === 'synced' ? 'status-synced' : 'status-pending'}">
-               ${existingSub.status === 'synced'
-                 ? `تمت المزامنة مع الإدارة — العلامة الحالية: ${existingSub.grade ?? 'قيد التقييم'} / ${item.maxScore}`
-                 : 'محفوظ محلياً (بانتظار الإنترنت للمزامنة مع لوحة الإدارة)'}
-             </div>`
-          : '';
-
-        bodyHtml += `
-          <div class="interactive-box">
-            <div style="font-weight: 700; font-size: 13px; margin-bottom: 6px;">تسليم النشاط (يعمل بدون إنترنت ويُزامن تلقائياً عند الاتصال):</div>
-            <input type="text" id="assign-link-${item.id}" class="m-input" style="width: 100%; margin-bottom: 6px;" placeholder="رابط Google Drive أو اسم الملف المسلم..." value="${escapeAttr(defaultLink)}" />
-            <textarea id="assign-notes-${item.id}" class="m-textarea" rows="2" style="width: 100%; margin-bottom: 8px;" placeholder="ملاحظات إضافية حول التسليم...">${escapeHtml(defaultNotes)}</textarea>
-            <button class="btn-primary" onclick="submitActivity('${course.id}', '${item.id}', '${escapeJs(item.title)}', ${item.maxScore || 25})">
-              ${state.isOnline ? 'حفظ ومزامنة التسليم' : 'حفظ التسليم بدون إنترنت'}
-            </button>
-            ${statusBanner}
+      if (isStudent && item.type === 'quiz' && Array.isArray(item.questions)) {
+        const qHtml = item.questions.map((q, idx) => `
+          <div class="quiz-q">
+            <div class="quiz-q-title">${idx + 1}. ${escapeHtml(q.q)}</div>
+            ${q.options.map((opt, oIdx) => `
+              <label class="quiz-opt">
+                <input type="radio" name="q-${item.id}-${idx}" value="${oIdx}" ${existingSub?.answers?.[idx] === oIdx ? 'checked' : ''} />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `).join('')}
           </div>
-        `;
-      }
+        `).join('');
 
-      if (item.type === 'quiz' && Array.isArray(item.questions)) {
-        const questionsHtml = item.questions.map((qObj, qIdx) => {
-          const picked = existingSub && Array.isArray(existingSub.answers) ? existingSub.answers[qIdx] : null;
-          return `
-            <div class="quiz-q">
-              <div class="quiz-q-title">${qIdx + 1}. ${escapeHtml(qObj.q)}</div>
-              ${qObj.options.map((optText, oIdx) => `
-                <label class="quiz-opt">
-                  <input type="radio" name="q-${item.id}-${qIdx}" value="${oIdx}" ${picked === oIdx ? 'checked' : ''} />
-                  <span>${escapeHtml(optText)}</span>
-                </label>
-              `).join('')}
-            </div>
-          `;
-        }).join('');
-
-        const statusBanner = existingSub
-          ? `<div class="status-banner ${existingSub.status === 'synced' ? 'status-synced' : 'status-pending'}">
-               النتيجة المسجلة: ${existingSub.grade} / ${item.maxScore} — ${existingSub.status === 'synced' ? 'تمت المزامنة مع الإدارة' : 'محفوظ أوفلاين بانتظار المزامنة'}
-             </div>`
-          : '';
-
-        bodyHtml += `
+        extra += `
           <div class="interactive-box">
-            <div style="font-weight: 700; font-size: 13px; margin-bottom: 8px;">أسئلة الاختبار (الدرجة الكاملة: ${item.maxScore}):</div>
-            ${questionsHtml}
-            <button class="btn-primary" onclick="submitQuiz('${course.id}', '${item.id}', '${escapeJs(item.title)}', ${item.maxScore || 20})">
-              ${state.isOnline ? 'تسليم الاختبار وحساب العلامة' : 'تسليم الاختبار بدون إنترنت'}
+            <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">اختبار (${item.maxScore} درجات):</div>
+            ${qHtml}
+            <button class="btn-primary" onclick="submitQuiz('${course.id}','${item.id}','${escapeJs(item.title)}',${item.maxScore || 20})">
+              ${db.isOnline ? 'تسليم الاختبار ومزامنته' : 'تسليم الاختبار بدون إنترنت'}
             </button>
-            ${statusBanner}
+            ${existingSub ? `<div class="status-banner ${existingSub.status === 'synced' ? 'status-synced' : 'status-pending'}">
+              النتيجة: ${existingSub.grade} / ${item.maxScore} — ${existingSub.status === 'synced' ? 'تمت المزامنة' : 'محفوظ أوفلاين'}
+            </div>` : ''}
           </div>
         `;
       }
@@ -1817,340 +1286,358 @@
       return `
         <div class="cm-item">
           <div class="cm-title-row">
-            <span class="cm-link">
-              <span class="cm-icon ${iconClass}">${iconGlyph}</span>
-              <span>${escapeHtml(item.title)}</span>
-            </span>
-            <button class="btn-secondary" onclick="toggleCompletedItem('${item.id}')">
-              ${isDone ? '✓ مكتمل' : 'تحديد كمكتمل'}
-            </button>
+            <span class="cm-link"><span class="cm-icon ${cls}">${glyph}</span><span>${escapeHtml(item.title)}</span></span>
           </div>
-          ${bodyHtml}
+          ${extra}
         </div>
       `;
     }
 
     function submitActivity(courseId, itemId, itemTitle, maxScore) {
-      const linkVal = (document.getElementById(`assign-link-${itemId}`)?.value || '').trim();
-      const notesVal = (document.getElementById(`assign-notes-${itemId}`)?.value || '').trim();
-
-      if (!linkVal && !notesVal) {
-        showToast('يرجى إدخال رابط التسليم أو ملاحظة قبل الحفظ');
+      if (!db.session || db.session.role !== 'student') return;
+      const ans = (document.getElementById(`assign-ans-${itemId}`)?.value || '').trim();
+      if (!ans) {
+        showToast('أدخل رابط أو نص التسليم أولاً');
         return;
       }
-
+      const course = db.courses.find(c => c.id === courseId);
       upsertSubmission({
-        id: `sub-${courseId}-${itemId}-${state.studentName}`,
-        studentName: state.studentName,
+        id: `sub-${courseId}-${itemId}-${db.session.id}`,
+        studentId: db.session.id,
+        studentName: db.session.name,
         courseId,
-        courseTitle: getCourseTitleById(courseId),
+        courseTitle: course?.title || courseId,
+        instructorUsername: course?.instructorUsername || '',
         itemId,
         itemTitle,
-        kind: 'نشاط عملي',
-        answer: linkVal || 'تم إرفاق ملاحظة نصية',
-        notes: notesVal,
+        kind: 'نشاط',
+        answer: ans,
         maxScore,
-        grade: existingGradeOrNull(itemId),
-        adminNote: existingAdminNote(itemId),
-        status: state.isOnline ? 'synced' : 'pending',
-        submittedAt: new Date().toLocaleString('ar-EG'),
-        syncedAt: state.isOnline ? new Date().toLocaleString('ar-EG') : null
+        grade: null,
+        adminNote: '',
+        status: db.isOnline ? 'synced' : 'pending',
+        submittedAt: new Date().toLocaleString('ar-EG')
       });
-
-      if (!state.completedItems.includes(itemId)) {
-        state.completedItems.push(itemId);
-      }
-      saveState();
-      showToast(state.isOnline ? 'تم تسليم النشاط ومزامنته مع الإدارة' : 'تم حفظ النشاط بدون إنترنت وسيُزامن تلقائياً عند الاتصال');
+      if (!db.completedItems.includes(itemId)) db.completedItems.push(itemId);
+      saveDB();
+      showToast(db.isOnline ? 'تم التسليم ومزامنته' : 'تم حفظ التسليم بدون إنترنت');
       renderCourseDetail(courseId);
     }
 
     function submitQuiz(courseId, itemId, itemTitle, maxScore) {
-      const course = COURSES_DATA.find(c => c.id === courseId);
-      let quizItem = null;
-      for (const w of (course?.weeks || [])) {
-        const found = (w.items || []).find(it => it.id === itemId);
-        if (found) {
-          quizItem = found;
-          break;
-        }
-      }
+      if (!db.session || db.session.role !== 'student') return;
+      const course = db.courses.find(c => c.id === courseId);
+      const quizItem = course?.weeks.flatMap(w => w.items || []).find(i => i.id === itemId);
       if (!quizItem || !Array.isArray(quizItem.questions)) return;
 
-      const selectedAnswers = [];
-      let correctCount = 0;
-
+      const answers = [];
+      let correct = 0;
       for (let i = 0; i < quizItem.questions.length; i++) {
-        const checked = document.querySelector(`input[name="q-${itemId}-${i}"]:checked`);
-        if (!checked) {
-          showToast(`يرجى الإجابة عن السؤال رقم (${i + 1}) أولاً`);
+        const picked = document.querySelector(`input[name="q-${itemId}-${i}"]:checked`);
+        if (!picked) {
+          showToast(`أجب عن السؤال رقم (${i + 1}) أولاً`);
           return;
         }
-        const ansIdx = parseInt(checked.value, 10);
-        selectedAnswers.push(ansIdx);
-        if (ansIdx === quizItem.questions[i].correct) {
-          correctCount++;
-        }
+        const val = parseInt(picked.value, 10);
+        answers.push(val);
+        if (val === quizItem.questions[i].correct) correct++;
       }
 
-      const calculatedGrade = Math.round((correctCount / quizItem.questions.length) * maxScore);
-
+      const grade = Math.round((correct / quizItem.questions.length) * maxScore);
       upsertSubmission({
-        id: `sub-${courseId}-${itemId}-${state.studentName}`,
-        studentName: state.studentName,
+        id: `sub-${courseId}-${itemId}-${db.session.id}`,
+        studentId: db.session.id,
+        studentName: db.session.name,
         courseId,
-        courseTitle: getCourseTitleById(courseId),
+        courseTitle: course?.title || courseId,
+        instructorUsername: course?.instructorUsername || '',
         itemId,
         itemTitle,
         kind: 'اختبار',
-        answer: `إجابات صحيحة: ${correctCount} من ${quizItem.questions.length}`,
-        notes: '',
-        answers: selectedAnswers,
+        answer: `صحيح: ${correct}/${quizItem.questions.length}`,
+        answers,
         maxScore,
-        grade: calculatedGrade,
-        adminNote: existingAdminNote(itemId),
-        status: state.isOnline ? 'synced' : 'pending',
-        submittedAt: new Date().toLocaleString('ar-EG'),
-        syncedAt: state.isOnline ? new Date().toLocaleString('ar-EG') : null
+        grade,
+        adminNote: '',
+        status: db.isOnline ? 'synced' : 'pending',
+        submittedAt: new Date().toLocaleString('ar-EG')
       });
-
-      if (!state.completedItems.includes(itemId)) {
-        state.completedItems.push(itemId);
-      }
-      saveState();
-      showToast(`تم تسليم الاختبار (${calculatedGrade}/${maxScore}) ${state.isOnline ? 'ومزامنته' : 'وحفظه أوفلاين'}`);
+      if (!db.completedItems.includes(itemId)) db.completedItems.push(itemId);
+      saveDB();
+      showToast(`تم تسجيل النتيجة (${grade}/${maxScore})`);
       renderCourseDetail(courseId);
     }
 
-    function existingGradeOrNull(itemId) {
-      const prev = state.submissions.find(s => s.itemId === itemId && s.studentName === state.studentName);
-      return prev ? prev.grade : null;
-    }
-
-    function existingAdminNote(itemId) {
-      const prev = state.submissions.find(s => s.itemId === itemId && s.studentName === state.studentName);
-      return prev ? (prev.adminNote || '') : '';
-    }
-
     function upsertSubmission(entry) {
-      const idx = state.submissions.findIndex(s => s.id === entry.id);
-      if (idx >= 0) {
-        state.submissions[idx] = entry;
-      } else {
-        state.submissions.unshift(entry);
-      }
+      const idx = db.submissions.findIndex(s => s.id === entry.id);
+      if (idx >= 0) db.submissions[idx] = { ...db.submissions[idx], ...entry };
+      else db.submissions.unshift(entry);
     }
 
     function syncPendingSubmissions() {
-      if (!state.isOnline) {
-        showToast('أنت حالياً في وضع بدون إنترنت — فعّل الاتصال أولاً للمزامنة');
+      if (!db.isOnline) {
+        showToast('أنت بدون إنترنت — فعّل الاتصال لإتمام المزامنة');
         return;
       }
-      let syncedNow = 0;
-      const nowStr = new Date().toLocaleString('ar-EG');
-      state.submissions = state.submissions.map(sub => {
-        if (sub.status === 'pending') {
-          syncedNow++;
-          return { ...sub, status: 'synced', syncedAt: nowStr };
+      let count = 0;
+      const now = new Date().toLocaleString('ar-EG');
+      db.submissions = db.submissions.map(s => {
+        if (s.status === 'pending') {
+          count++;
+          return { ...s, status: 'synced', syncedAt: now };
         }
-        return sub;
+        return s;
       });
-      state.lastSyncAt = nowStr;
-      saveState();
-      if (syncedNow > 0) {
-        showToast(`تمت مزامنة ${syncedNow} تسليم وعلامة مع لوحة الإدارة`);
-      } else {
-        showToast('جميع التسليمات والعلامات متزامنة بالفعل');
-      }
-      if (document.getElementById('courseDetailView').style.display !== 'none') {
-        renderCourseDetail(state.selectedCourseId);
-      }
-      if (document.getElementById('adminView').style.display !== 'none') {
-        renderAdminView();
-      }
+      db.lastSyncAt = now;
+      saveDB();
+      showToast(count > 0 ? `تمت مزامنة ${count} تسليم` : 'البيانات متزامنة بالفعل');
+      if (document.getElementById('courseDetailView').style.display !== 'none') renderCourseDetail(db.selectedCourseId);
+      if (document.getElementById('staffView').style.display !== 'none') renderStaffView();
     }
 
-    function renderAdminView() {
-      const courseFilterEl = document.getElementById('adminCourseFilter');
-      const currentCourseFilter = courseFilterEl.value;
-      courseFilterEl.innerHTML = `<option value="all">جميع المقررات</option>` + COURSES_DATA.map(c =>
-        `<option value="${c.id}" ${currentCourseFilter === c.id ? 'selected' : ''}>${escapeHtml(c.title)}</option>`
-      ).join('');
+    function switchStaffTab(tab) {
+      document.getElementById('staffTabGrades').style.display = tab === 'grades' ? 'block' : 'none';
+      document.getElementById('staffTabStudents').style.display = tab === 'students' ? 'block' : 'none';
+      document.getElementById('staffTabCoursesMgmt').style.display = tab === 'courses_mgmt' ? 'block' : 'none';
 
-      document.getElementById('lastSyncLabel').textContent = state.lastSyncAt
-        ? `آخر مزامنة: ${state.lastSyncAt}`
-        : 'آخر مزامنة: لم تتم بعد';
+      document.getElementById('tabGradesBtn').className = tab === 'grades' ? 'btn-primary' : 'btn-secondary';
+      document.getElementById('tabStudentsBtn').className = tab === 'students' ? 'btn-primary' : 'btn-secondary';
+      document.getElementById('tabCoursesMgmtBtn').className = tab === 'courses_mgmt' ? 'btn-primary' : 'btn-secondary';
 
-      const totalSubs = state.submissions.length;
-      const pendingSubs = state.submissions.filter(s => s.status === 'pending').length;
-      const syncedSubs = state.submissions.filter(s => s.status === 'synced').length;
-      const gradedList = state.submissions.filter(s => typeof s.grade === 'number' && !Number.isNaN(s.grade));
-      const avgPct = gradedList.length > 0
-        ? Math.round(gradedList.reduce((sum, s) => sum + ((s.grade / (s.maxScore || 20)) * 100), 0) / gradedList.length)
-        : 0;
+      if (tab === 'students') renderStudentsAdminTab();
+      if (tab === 'courses_mgmt') renderCoursesAdminTab();
+    }
+
+    function getScopedSubmissions() {
+      if (db.session.role === 'admin') return db.submissions;
+      const myCourseIds = getAccessibleCourses().map(c => c.id);
+      return db.submissions.filter(s => myCourseIds.includes(s.courseId));
+    }
+
+    function renderStaffView() {
+      const isAdmin = db.session.role === 'admin';
+      document.getElementById('staffViewTitle').textContent = isAdmin
+        ? 'لوحة الإدارة العليا (جميع المساقات والطلاب والعلامات)'
+        : `علامات مساقاتي — ${db.session.name}`;
+
+      document.getElementById('tabStudentsBtn').style.display = isAdmin ? 'inline-flex' : 'none';
+      document.getElementById('tabCoursesMgmtBtn').style.display = isAdmin ? 'inline-flex' : 'none';
+      document.getElementById('lastSyncLabel').textContent = db.lastSyncAt ? `آخر مزامنة: ${db.lastSyncAt}` : 'آخر مزامنة: لم تتم بعد';
+
+      const cFilter = document.getElementById('adminCourseFilter');
+      const accessible = getAccessibleCourses();
+      cFilter.innerHTML = `<option value="all">جميع مساقاتي المتاحة</option>` +
+        accessible.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('');
+
+      const scoped = getScopedSubmissions();
+      const pending = scoped.filter(s => s.status === 'pending').length;
+      const synced = scoped.filter(s => s.status === 'synced').length;
 
       document.getElementById('adminStatsGrid').innerHTML = `
-        <div class="stat-card">
-          <div class="stat-label">إجمالي التسليمات والاختبارات</div>
-          <div class="stat-value">${totalSubs}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">معلّق بانتظار المزامنة</div>
-          <div class="stat-value" style="color: var(--warn-text);">${pendingSubs}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">متزامن مع الإدارة</div>
-          <div class="stat-value" style="color: var(--success-text);">${syncedSubs}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">متوسط العلامات</div>
-          <div class="stat-value">${avgPct}%</div>
-        </div>
+        <div class="stat-card"><div class="stat-label">إجمالي التسليمات</div><div class="stat-value">${scoped.length}</div></div>
+        <div class="stat-card"><div class="stat-label">بانتظار المزامنة</div><div class="stat-value" style="color:var(--warn-text)">${pending}</div></div>
+        <div class="stat-card"><div class="stat-label">متزامنة</div><div class="stat-value" style="color:var(--success-text)">${synced}</div></div>
       `;
 
       renderAdminTable();
     }
 
     function renderAdminTable() {
-      const cFilter = document.getElementById('adminCourseFilter').value;
-      const sFilter = document.getElementById('adminStatusFilter').value;
-
-      const filtered = state.submissions.filter(sub => {
-        if (cFilter !== 'all' && sub.courseId !== cFilter) return false;
-        if (sFilter !== 'all' && sub.status !== sFilter) return false;
+      const cVal = document.getElementById('adminCourseFilter').value;
+      const sVal = document.getElementById('adminStatusFilter').value;
+      const rows = getScopedSubmissions().filter(s => {
+        if (cVal !== 'all' && s.courseId !== cVal) return false;
+        if (sVal !== 'all' && s.status !== sVal) return false;
         return true;
       });
 
       const tbody = document.getElementById('adminSubmissionsBody');
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 18px; color: var(--text-muted);">لا توجد تسليمات أو علامات مسجلة حتى الآن. جرّب حل اختبار أو تسليم نشاط في أي مقرر.</td></tr>`;
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:16px;color:var(--text-muted);">لا توجد تسليمات أو علامات للمساقات المحددة.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtered.map(sub => {
-        const statusBadge = sub.status === 'synced'
-          ? `<span class="pill-tag pill-synced">متزامن</span>`
-          : `<span class="pill-tag pill-pending">معلّق أوفلاين</span>`;
+      tbody.innerHTML = rows.map(s => `
+        <tr>
+          <td><strong>${escapeHtml(s.studentName)}</strong><div style="font-size:11px;color:var(--text-muted)">${escapeHtml(s.studentId || '')}</div></td>
+          <td>${escapeHtml(s.courseTitle)}</td>
+          <td><strong>${escapeHtml(s.itemTitle)}</strong></td>
+          <td>${escapeHtml(s.answer || '')}</td>
+          <td><span class="pill-tag ${s.status === 'synced' ? 'pill-synced' : 'pill-pending'}">${s.status === 'synced' ? 'متزامن' : 'معلّق'}</span></td>
+          <td><input type="number" min="0" max="${s.maxScore || 100}" id="g-${s.id}" class="grade-input" value="${s.grade ?? ''}" /> / ${s.maxScore || 20}</td>
+          <td><input type="text" id="n-${s.id}" class="m-input inline-w" style="width:130px" value="${escapeAttr(s.adminNote || '')}" placeholder="ملاحظة..." /></td>
+          <td><button class="btn-primary" onclick="saveGradeRow('${s.id}')">حفظ</button></td>
+        </tr>
+      `).join('');
+    }
 
+    function saveGradeRow(subId) {
+      const idx = db.submissions.findIndex(s => s.id === subId);
+      if (idx < 0) return;
+      const rawG = document.getElementById(`g-${subId}`)?.value;
+      const note = (document.getElementById(`n-${subId}`)?.value || '').trim();
+      db.submissions[idx] = {
+        ...db.submissions[idx],
+        grade: rawG === '' ? null : Number(rawG),
+        adminNote: note,
+        status: db.isOnline ? 'synced' : db.submissions[idx].status
+      };
+      saveDB();
+      showToast('تم حفظ العلامة');
+      renderAdminTable();
+    }
+
+    function renderStudentsAdminTab() {
+      const checksWrap = document.getElementById('newStudentCourseChecks');
+      checksWrap.innerHTML = db.courses.map(c => `
+        <label style="font-size:12px;display:inline-flex;align-items:center;gap:4px;background:#fff;padding:4px 8px;border:1px solid #cbd5e1;border-radius:4px;">
+          <input type="checkbox" class="new-st-course" value="${c.id}" />
+          <span>${escapeHtml(c.title)}</span>
+        </label>
+      `).join('');
+      renderStudentsAdminTable();
+    }
+
+    function addStudentAccount() {
+      if (db.session.role !== 'admin') return;
+      const id = (document.getElementById('newStudentIdInput').value || '').trim();
+      const name = (document.getElementById('newStudentNameInput').value || '').trim();
+      const password = (document.getElementById('newStudentPassInput').value || '').trim();
+      const enrolledCourseIds = Array.from(document.querySelectorAll('.new-st-course:checked')).map(el => el.value);
+
+      if (!id || !name || !password) {
+        showToast('أدخل الرقم الجامعي والاسم وكلمة المرور');
+        return;
+      }
+      if (db.students.some(s => s.id === id)) {
+        showToast('الرقم الجامعي مسجل مسبقاً');
+        return;
+      }
+
+      db.students.push({ id, name, password, enrolledCourseIds });
+      document.getElementById('newStudentIdInput').value = '';
+      document.getElementById('newStudentNameInput').value = '';
+      document.getElementById('newStudentPassInput').value = '';
+      saveDB();
+      renderStudentsAdminTable();
+      showToast('تمت إضافة الطالب وتحديد مواده');
+    }
+
+    function renderStudentsAdminTable() {
+      const q = (document.getElementById('studentSearchAdmin')?.value || '').trim().toLowerCase();
+      const list = db.students.filter(s =>
+        !q || s.name.toLowerCase().includes(q) || String(s.id).toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById('studentsAdminBody');
+      tbody.innerHTML = list.map(s => {
+        const courseNames = (s.enrolledCourseIds || [])
+          .map(cid => db.courses.find(c => c.id === cid)?.title || cid)
+          .join(' ، ');
         return `
           <tr>
-            <td><strong>${escapeHtml(sub.studentName)}</strong><div style="font-size:11px;color:var(--text-muted);">${escapeHtml(sub.submittedAt || '')}</div></td>
-            <td>${escapeHtml(sub.courseTitle)}</td>
-            <td><strong>${escapeHtml(sub.itemTitle)}</strong><div style="font-size:11px;color:var(--text-muted);">${escapeHtml(sub.kind)}</div></td>
-            <td>
-              <div>${escapeHtml(sub.answer || '')}</div>
-              ${sub.notes ? `<div style="font-size:11px;color:#4b5563;">ملاحظة الطالب: ${escapeHtml(sub.notes)}</div>` : ''}
-            </td>
-            <td>${statusBadge}</td>
-            <td>
-              <input type="number" min="0" max="${sub.maxScore || 100}" id="grade-in-${sub.id}" class="grade-input" value="${sub.grade ?? ''}" />
-              <span style="font-size:11px;color:var(--text-muted);">/ ${sub.maxScore || 20}</span>
-            </td>
-            <td>
-              <input type="text" id="note-in-${sub.id}" class="m-input" style="width: 140px;" placeholder="ملاحظة..." value="${escapeAttr(sub.adminNote || '')}" />
-            </td>
-            <td>
-              <button class="btn-primary" style="padding: 5px 10px; font-size: 12px;" onclick="saveAdminGrade('${sub.id}')">حفظ</button>
-            </td>
+            <td><strong>${escapeHtml(s.id)}</strong></td>
+            <td>${escapeHtml(s.name)}</td>
+            <td><code>${escapeHtml(s.password)}</code></td>
+            <td>${escapeHtml(courseNames || 'لا توجد مواد')}</td>
+            <td><button class="btn-danger" onclick="deleteStudentAccount('${escapeJs(s.id)}')">حذف</button></td>
           </tr>
         `;
       }).join('');
     }
 
-    function saveAdminGrade(subId) {
-      const idx = state.submissions.findIndex(s => s.id === subId);
-      if (idx < 0) return;
+    function deleteStudentAccount(id) {
+      if (db.session.role !== 'admin') return;
+      db.students = db.students.filter(s => s.id !== id);
+      saveDB();
+      renderStudentsAdminTable();
+      showToast('تم حذف حساب الطالب');
+    }
 
-      const rawGrade = document.getElementById(`grade-in-${subId}`)?.value;
-      const noteVal = (document.getElementById(`note-in-${subId}`)?.value || '').trim();
-      const parsedGrade = rawGrade === '' ? null : Number(rawGrade);
+    function renderCoursesAdminTab() {
+      const sel = document.getElementById('newCourseInstructorUserSelect');
+      sel.innerHTML = db.instructors.map(d => `<option value="${d.username}">${escapeHtml(d.name)}</option>`).join('');
 
-      state.submissions[idx] = {
-        ...state.submissions[idx],
-        grade: parsedGrade,
-        adminNote: noteVal,
-        status: state.isOnline ? 'synced' : state.submissions[idx].status,
-        syncedAt: state.isOnline ? new Date().toLocaleString('ar-EG') : state.submissions[idx].syncedAt
-      };
+      const tbody = document.getElementById('coursesAdminBody');
+      tbody.innerHTML = db.courses.map(c => {
+        const docName = db.instructors.find(d => d.username === c.instructorUsername)?.name || c.instructorUsername;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(c.title)}</strong></td>
+            <td>${escapeHtml(c.term)}</td>
+            <td>${escapeHtml(docName)}</td>
+            <td><button class="btn-danger" onclick="deleteCourseAdmin('${c.id}')">حذف</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
 
-      saveState();
-      showToast('تم حفظ العلامة والملاحظة في لوحة الإدارة');
-      renderAdminView();
+    function addNewCourseAdmin() {
+      if (db.session.role !== 'admin') return;
+      const title = (document.getElementById('newCourseTitleInput').value || '').trim();
+      const instLabel = (document.getElementById('newCourseInstructorNameInput').value || '').trim();
+      const instUser = document.getElementById('newCourseInstructorUserSelect').value;
+      if (!title) {
+        showToast('أدخل اسم المساق');
+        return;
+      }
+      db.courses.push({
+        id: `c-${Date.now()}`,
+        title: instLabel ? `${title} ${instLabel}` : title,
+        term: 'الفصل الأول 2026/2027 - كلية مجتمع الأقصى - العلوم التكنولوجية',
+        instructorUsername: instUser,
+        thumbType: 'typo',
+        weeks: [{ id: `w-${Date.now()}`, label: '12 ديسمبر - 18 ديسمبر', isCurrent: true, items: [] }]
+      });
+      document.getElementById('newCourseTitleInput').value = '';
+      document.getElementById('newCourseInstructorNameInput').value = '';
+      saveDB();
+      renderCoursesAdminTab();
+      showToast('تمت إضافة المساق');
+    }
+
+    function deleteCourseAdmin(id) {
+      if (db.session.role !== 'admin') return;
+      db.courses = db.courses.filter(c => c.id !== id);
+      saveDB();
+      renderCoursesAdminTab();
+      showToast('تم حذف المساق');
     }
 
     function exportGradesCSV() {
-      const headers = ['الطالب', 'المقرر', 'العنصر', 'النوع', 'الإجابة/التسليم', 'العلامة', 'الدرجة الكاملة', 'الحالة', 'ملاحظة الإدارة'];
-      const rows = state.submissions.map(s => [
-        s.studentName,
-        s.courseTitle,
-        s.itemTitle,
-        s.kind,
-        s.answer || '',
-        s.grade ?? '',
-        s.maxScore ?? '',
-        s.status === 'synced' ? 'متزامن' : 'معلّق',
-        s.adminNote || ''
+      const rows = getScopedSubmissions();
+      const headers = ['الرقم الجامعي', 'الطالب', 'المساق', 'العنصر', 'الإجابة', 'العلامة', 'الدرجة الكاملة', 'الحالة', 'ملاحظة'];
+      const data = rows.map(s => [
+        s.studentId || '', s.studentName, s.courseTitle, s.itemTitle, s.answer || '',
+        s.grade ?? '', s.maxScore ?? '', s.status, s.adminNote || ''
       ]);
-
-      const csvContent = '﻿' + [headers, ...rows]
-        .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-        .join('
+      const csv = '﻿' + [headers, ...data].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('
 ');
-
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'alaqsa-grades-report.csv';
+      a.download = 'grades-export.csv';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('تم تصدير ملف العلامات CSV');
-    }
-
-    function openHelpInfo() {
-      showToast('يعمل الموقع بدون إنترنت عبر التخزين المحلي ويُزامن التسليمات والعلامات مع لوحة الإدارة تلقائياً عند توفر الاتصال.');
-    }
-
-    function getCourseTitleById(id) {
-      return COURSES_DATA.find(c => c.id === id)?.title || id;
     }
 
     function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
+    function escapeAttr(str) { return escapeHtml(str).replace(/'/g, '&#39;'); }
+    function escapeJs(str) { return String(str ?? '').replace(/\/g, '\\').replace(/'/g, "\'"); }
 
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, '&#39;');
-    }
-
-    function escapeJs(str) {
-      return String(str ?? '').replace(/\/g, '\\').replace(/'/g, "\'");
-    }
-
-    document.addEventListener('click', () => {
-      document.querySelectorAll('.dropdown-menu.open').forEach(m => m.classList.remove('open'));
-    });
-
-    window.addEventListener('online', () => {
-      state.isOnline = true;
-      saveState();
-      syncPendingSubmissions();
-    });
-
-    window.addEventListener('offline', () => {
-      state.isOnline = false;
-      saveState();
-      showToast('انقطع الاتصال بالإنترنت — استمر بالعمل محلياً دون فقدان بياناتك');
-    });
+    window.addEventListener('online', () => { db.isOnline = true; saveDB(); syncPendingSubmissions(); });
+    window.addEventListener('offline', () => { db.isOnline = false; saveDB(); showToast('انقطع الإنترنت — العمل مستمر محلياً'); });
 
     document.addEventListener('DOMContentLoaded', () => {
-      state.isOnline = navigator.onLine !== false;
-      updateHeaderStatus();
-      renderCourses();
+      db.isOnline = navigator.onLine !== false;
+      updateHeaderUI();
+      if (db.session) {
+        navigateTo('courses');
+      } else {
+        showAllViews('loginView');
+      }
     });
   </script>
 </body>
