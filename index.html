@@ -198,15 +198,219 @@
       margin-bottom: 14px;
     }
 
-    /* Login Gate */
-    .login-box {
-      max-width: 480px;
-      margin: 26px auto;
+    /* Moodle Al-Aqsa Login Screen */
+    body.is-login-screen {
+      background: linear-gradient(135deg, #f3f5f8 0%, #e7ecf2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.is-login-screen .topbar {
+      display: none;
+    }
+
+    body.is-login-screen .container {
+      flex: 1;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .moodle-login-card {
+      width: 100%;
+      max-width: 430px;
       background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
-      padding: 22px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      border-radius: 10px;
+      padding: 28px 26px 22px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+    }
+
+    .moodle-brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      direction: rtl;
+    }
+
+    .moodle-brand-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.25;
+    }
+
+    .moodle-brand-ar {
+      font-size: 18px;
+      font-weight: 800;
+      color: #2b2f36;
+      letter-spacing: -0.2px;
+    }
+
+    .moodle-brand-en {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #374151;
+      letter-spacing: 0.5px;
+    }
+
+    .moodle-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #1f2937;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .moodle-input:focus {
+      border-color: #0f6cbf;
+      box-shadow: 0 0 0 3px rgba(15, 108, 191, 0.15);
+    }
+
+    .moodle-input::placeholder {
+      color: #9ca3af;
+    }
+
+    .moodle-submit-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 2px;
+    }
+
+    .moodle-login-btn {
+      background: #0f6cbf;
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 9px 20px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .moodle-login-btn:hover {
+      background: #0c589c;
+    }
+
+    .moodle-forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+
+    .moodle-forgot-link {
+      font-size: 12px;
+      color: #0f6cbf;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .moodle-forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    .moodle-divider {
+      height: 1px;
+      background: #eef0f3;
+      margin: 18px 0 14px;
+    }
+
+    .moodle-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .moodle-lang-btn {
+      background: transparent;
+      border: none;
+      color: #0f6cbf;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .moodle-cookie-btn {
+      background: #ced4da;
+      color: #212529;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .moodle-cookie-btn:hover {
+      background: #bfc6ce;
+    }
+
+    .moodle-help-fab {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      z-index: 50;
+    }
+
+    .moodle-error-msg {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 6px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .moodle-info-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      color: #475569;
+      margin-top: 12px;
+      display: none;
+      line-height: 1.6;
     }
 
     .form-group { margin-bottom: 12px; }
@@ -459,41 +663,69 @@
   </header>
 
   <main class="container">
-    <!-- LOGIN VIEW -->
-    <section id="loginView" class="login-box">
-      <h1 class="page-title" style="text-align: center;">دخول المنصة التعليمية</h1>
-      <p class="greeting" style="text-align: center; color: var(--text-muted);">
-        كل طالب يدخل بكلمته الخاصة ليرى مواده المسجلة فقط، والدكتور يدير مساقاته وعلاماتها، والإدارة تتحكم بكل شيء.
-      </p>
-
-      <div class="form-group">
-        <label class="form-label">اختر نوع الحساب</label>
-        <select id="loginRoleSelect" class="m-select" onchange="onLoginRoleChange()">
-          <option value="student">طالب (يرى المواد المسجل بها فقط)</option>
-          <option value="instructor">دكتور صاحب مساق (يدير مساقاته ويرى علاماتها فقط)</option>
-          <option value="admin">الإدارة العليا (صلاحية كاملة على جميع المواد والطلاب والدكاترة)</option>
-        </select>
+    <!-- LOGIN VIEW (Moodle Al-Aqsa Style) -->
+    <section id="loginView" class="moodle-login-card">
+      <div class="moodle-brand-header">
+        <div class="moodle-brand-text">
+          <span class="moodle-brand-ar">جـامـعـة الأقـصـى</span>
+          <span class="moodle-brand-en">AL-AQSA UNIVERSITY</span>
+        </div>
+        <!-- Al-Aqsa University Tower & Emblem -->
+        <svg width="46" height="54" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار جامعة الأقصى">
+          <path d="M12 68C18 65 25 63 32 63C39 63 46 65 52 68" stroke="#166534" stroke-width="3" stroke-linecap="round"/>
+          <path d="M16 64C21 61 26 60 32 60C38 60 43 61 48 64" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M27 60L33 10L39 60H27Z" fill="#374151"/>
+          <path d="M33 10L36.5 60H39L33 10Z" fill="#15803d"/>
+          <path d="M22 48L44 37" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="33" cy="52" r="7" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+          <path d="M28 53C29.5 50.5 31.2 49.5 33 49.5C34.8 49.5 36.5 50.5 38 53" fill="#16a34a"/>
+        </svg>
       </div>
 
-      <div class="form-group" id="identifierGroup">
-        <label class="form-label" id="identifierLabel">الرقم الجامعي أو اسم المستخدم</label>
-        <input type="text" id="loginIdentifier" class="m-input" placeholder="مثال: 2026001" />
+      <div id="loginErrorBox" class="moodle-error-msg"></div>
+
+      <input
+        type="text"
+        id="loginIdentifier"
+        class="moodle-input"
+        placeholder="اسم المستخدم"
+        autocomplete="username"
+        onkeydown="if(event.key==='Enter') document.getElementById('loginPassword').focus()"
+      />
+
+      <input
+        type="password"
+        id="loginPassword"
+        class="moodle-input"
+        placeholder="كلمة المرور"
+        autocomplete="current-password"
+        onkeydown="if(event.key==='Enter') performLogin()"
+      />
+
+      <div class="moodle-submit-row">
+        <button type="button" class="moodle-login-btn" onclick="performLogin()">تسجيل الدخول</button>
       </div>
 
-      <div class="form-group">
-        <label class="form-label">كلمة المرور الخاصة بك</label>
-        <input type="password" id="loginPassword" class="m-input" placeholder="أدخل كلمة المرور..." onkeydown="if(event.key==='Enter') performLogin()" />
+      <div class="moodle-forgot-row">
+        <a href="javascript:void(0)" class="moodle-forgot-link" onclick="toggleMoodleInfo('forgot')">هل فقدت كلمة المرور؟</a>
       </div>
 
-      <button class="btn-primary" style="width: 100%; padding: 9px;" onclick="performLogin()">دخول إلى المنصة</button>
+      <div class="moodle-divider"></div>
 
-      <div class="demo-hint">
-        <strong>حسابات جاهزة للتجربة الفورية (وتستطيع إضافة 500+ طالب من لوحة الإدارة):</strong><br/>
-        • <strong>طالب 1 (ديما - 3 مواد):</strong> الرقم <code>2026001</code> — كلمة السر: <code>1234</code><br/>
-        • <strong>طالب 2 (أحمد - مادتان):</strong> الرقم <code>2026002</code> — كلمة السر: <code>1234</code><br/>
-        • <strong>دكتور (أ. مهند صبحي سعادة - تايبوغرافي):</strong> اسم الدخول <code>dr.mohannad</code> — كلمة السر: <code>doc123</code><br/>
-        • <strong>الإدارة العامة:</strong> اسم الدخول <code>admin</code> — كلمة السر: <code>admin123</code>
+      <div class="moodle-footer-bar">
+        <button type="button" class="moodle-lang-btn" onclick="toggleMoodleLang()">
+          <span id="moodleLangLabel">العربية (ar)</span>
+          <span>▾</span>
+        </button>
+
+        <button type="button" class="moodle-cookie-btn" onclick="toggleMoodleInfo('cookies')">
+          ملاحظة ملفات تعريف الارتباط
+        </button>
       </div>
+
+      <div id="moodleInfoDrawer" class="moodle-info-box"></div>
+
+      <button type="button" class="moodle-help-fab" title="مساعدة الحسابات التجريبية" onclick="toggleMoodleInfo('accounts')">؟</button>
     </section>
 
     <!-- STUDENT / INSTRUCTOR COURSES LIST -->
@@ -888,56 +1120,92 @@
       }
     }
 
-    function onLoginRoleChange() {
-      const role = document.getElementById('loginRoleSelect').value;
-      const lbl = document.getElementById('identifierLabel');
-      const inp = document.getElementById('loginIdentifier');
-      if (role === 'student') {
-        lbl.textContent = 'الرقم الجامعي للطالب';
-        inp.placeholder = 'مثال: 2026001';
-      } else if (role === 'instructor') {
-        lbl.textContent = 'اسم دخول الدكتور';
-        inp.placeholder = 'مثال: dr.mohannad';
+    function showLoginError(msg) {
+      const box = document.getElementById('loginErrorBox');
+      if (!box) return;
+      if (!msg) {
+        box.style.display = 'none';
+        box.textContent = '';
       } else {
-        lbl.textContent = 'اسم دخول الإدارة';
-        inp.placeholder = 'مثال: admin';
+        box.textContent = msg;
+        box.style.display = 'block';
+      }
+    }
+
+    function toggleMoodleLang() {
+      const lbl = document.getElementById('moodleLangLabel');
+      const idInp = document.getElementById('loginIdentifier');
+      const pwInp = document.getElementById('loginPassword');
+      const btn = document.querySelector('.moodle-login-btn');
+      if (lbl.textContent.includes('ar')) {
+        lbl.textContent = 'English (en)';
+        idInp.placeholder = 'Username';
+        pwInp.placeholder = 'Password';
+        btn.textContent = 'Log in';
+      } else {
+        lbl.textContent = 'العربية (ar)';
+        idInp.placeholder = 'اسم المستخدم';
+        pwInp.placeholder = 'كلمة المرور';
+        btn.textContent = 'تسجيل الدخول';
+      }
+    }
+
+    function toggleMoodleInfo(kind) {
+      const drawer = document.getElementById('moodleInfoDrawer');
+      if (!drawer) return;
+      if (drawer.dataset.openKind === kind && drawer.style.display === 'block') {
+        drawer.style.display = 'none';
+        drawer.dataset.openKind = '';
+        return;
+      }
+      drawer.dataset.openKind = kind;
+      drawer.style.display = 'block';
+      if (kind === 'cookies') {
+        drawer.innerHTML = '<strong>ملاحظة ملفات تعريف الارتباط:</strong> يجب تمكين ملفات تعريف الارتباط والتخزين المحلي في متصفحك لحفظ جلسة الدخول ومزامنة المقررات والاختبارات.';
+      } else if (kind === 'forgot') {
+        drawer.innerHTML = 'لاستعادة كلمة المرور أو تفعيل حساب طالب جديد، تواصل مع عمادة القبول والتسجيل أو إدارة المنصة (حساب الإدارة الافتراضي: <code>admin</code> / <code>admin123</code>).';
+      } else {
+        drawer.innerHTML = `
+          <strong>بيانات الدخول التجريبية:</strong><br/>
+          • <strong>طالب (ديما):</strong> <code>2026001</code> — كلمة المرور: <code>1234</code><br/>
+          • <strong>طالب (أحمد):</strong> <code>2026002</code> — كلمة المرور: <code>1234</code><br/>
+          • <strong>دكتور (أ. مهند سعادة):</strong> <code>dr.mohannad</code> — كلمة المرور: <code>doc123</code><br/>
+          • <strong>الإدارة العليا:</strong> <code>admin</code> — كلمة المرور: <code>admin123</code>
+        `;
       }
     }
 
     function performLogin() {
-      const role = document.getElementById('loginRoleSelect').value;
+      showLoginError('');
       const ident = (document.getElementById('loginIdentifier').value || '').trim();
       const pass = (document.getElementById('loginPassword').value || '').trim();
 
       if (!ident || !pass) {
-        showToast('يرجى إدخال المعرّف وكلمة المرور');
+        showLoginError('يرجى إدخال اسم المستخدم / الرقم الجامعي وكلمة المرور.');
         return;
       }
 
-      if (role === 'student') {
-        const st = db.students.find(s => String(s.id).trim().toLowerCase() === ident.toLowerCase() && String(s.password).trim() === pass);
-        if (!st) {
-          showToast('الرقم الجامعي أو كلمة المرور غير صحيحة');
-          return;
-        }
+      // 1. Check Admin
+      const adminUser = String(db.adminAccount?.username || 'admin').trim().toLowerCase();
+      const adminPass = String(db.adminAccount?.password || 'admin123').trim();
+      if (ident.toLowerCase() === adminUser && pass === adminPass) {
         db.session = {
-          role: 'student',
-          id: st.id,
-          name: st.name,
-          enrolledCourseIds: [...st.enrolledCourseIds]
+          role: 'admin',
+          username: db.adminAccount.username,
+          name: db.adminAccount.name
         };
         saveDB();
-        navigateTo('courses');
-        showToast(`مرحباً بك ${st.name}`);
+        navigateTo('staff');
+        showToast('تم الدخول إلى لوحة الإدارة العليا');
         return;
       }
 
-      if (role === 'instructor') {
-        const doc = db.instructors.find(d => String(d.username).trim().toLowerCase() === ident.toLowerCase() && String(d.password).trim() === pass);
-        if (!doc) {
-          showToast('بيانات دخول الدكتور غير صحيحة');
-          return;
-        }
+      // 2. Check Instructor
+      const doc = db.instructors.find(d =>
+        String(d.username).trim().toLowerCase() === ident.toLowerCase() &&
+        String(d.password).trim() === pass
+      );
+      if (doc) {
         db.session = {
           role: 'instructor',
           username: doc.username,
@@ -949,20 +1217,25 @@
         return;
       }
 
-      if (role === 'admin') {
-        if (ident.toLowerCase() === String(db.adminAccount.username).trim().toLowerCase() && pass === String(db.adminAccount.password).trim()) {
-          db.session = {
-            role: 'admin',
-            username: db.adminAccount.username,
-            name: db.adminAccount.name
-          };
-          saveDB();
-          navigateTo('staff');
-          showToast('تم الدخول إلى لوحة الإدارة العليا');
-        } else {
-          showToast('بيانات دخول الإدارة غير صحيحة');
-        }
+      // 3. Check Student
+      const st = db.students.find(s =>
+        String(s.id).trim().toLowerCase() === ident.toLowerCase() &&
+        String(s.password).trim() === pass
+      );
+      if (st) {
+        db.session = {
+          role: 'student',
+          id: st.id,
+          name: st.name,
+          enrolledCourseIds: [...(st.enrolledCourseIds || [])]
+        };
+        saveDB();
+        navigateTo('courses');
+        showToast(`مرحباً بك ${st.name}`);
+        return;
       }
+
+      showLoginError('بيانات الدخول غير صحيحة، يرجى المحاولة مرة أخرى.');
     }
 
     function logoutSession() {
@@ -982,6 +1255,7 @@
     }
 
     function showAllViews(targetId) {
+      document.body.classList.toggle('is-login-screen', targetId === 'loginView');
       ['loginView', 'coursesView', 'courseDetailView', 'staffView'].forEach(id => {
         document.getElementById(id).style.display = id === targetId ? 'block' : 'none';
       });
@@ -1610,8 +1884,7 @@
         s.studentId || '', s.studentName, s.courseTitle, s.itemTitle, s.answer || '',
         s.grade ?? '', s.maxScore ?? '', s.status, s.adminNote || ''
       ]);
-      const csv = '﻿' + [headers, ...data].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('
-');
+      const csv = '﻿' + [headers, ...data].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
