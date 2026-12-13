@@ -915,7 +915,7 @@
       }
 
       if (role === 'student') {
-        const st = db.students.find(s => String(s.id).trim() === ident && String(s.password) === pass);
+        const st = db.students.find(s => String(s.id).trim().toLowerCase() === ident.toLowerCase() && String(s.password).trim() === pass);
         if (!st) {
           showToast('الرقم الجامعي أو كلمة المرور غير صحيحة');
           return;
@@ -933,7 +933,7 @@
       }
 
       if (role === 'instructor') {
-        const doc = db.instructors.find(d => d.username.toLowerCase() === ident.toLowerCase() && String(d.password) === pass);
+        const doc = db.instructors.find(d => String(d.username).trim().toLowerCase() === ident.toLowerCase() && String(d.password).trim() === pass);
         if (!doc) {
           showToast('بيانات دخول الدكتور غير صحيحة');
           return;
@@ -950,7 +950,7 @@
       }
 
       if (role === 'admin') {
-        if (ident.toLowerCase() === db.adminAccount.username.toLowerCase() && String(pass) === String(db.adminAccount.password)) {
+        if (ident.toLowerCase() === String(db.adminAccount.username).trim().toLowerCase() && pass === String(db.adminAccount.password).trim()) {
           db.session = {
             role: 'admin',
             username: db.adminAccount.username,
@@ -1630,15 +1630,26 @@
     window.addEventListener('online', () => { db.isOnline = true; saveDB(); syncPendingSubmissions(); });
     window.addEventListener('offline', () => { db.isOnline = false; saveDB(); showToast('انقطع الإنترنت — العمل مستمر محلياً'); });
 
-    document.addEventListener('DOMContentLoaded', () => {
-      db.isOnline = navigator.onLine !== false;
-      updateHeaderUI();
-      if (db.session) {
-        navigateTo('courses');
-      } else {
+    function bootPortal() {
+      try {
+        if (!db || typeof db !== 'object') db = structuredClone(DEFAULT_DB);
+        db.isOnline = navigator.onLine !== false;
+        updateHeaderUI();
+        if (db.session && db.session.role) {
+          navigateTo('courses');
+        } else {
+          showAllViews('loginView');
+        }
+      } catch (e) {
+        db = structuredClone(DEFAULT_DB);
         showAllViews('loginView');
       }
-    });
+    }
+
+    document.addEventListener('DOMContentLoaded', bootPortal);
+    if (document.readyState === 'interactive' || document.readyState === 'complete') {
+      bootPortal();
+    }
   </script>
 </body>
   </html>
